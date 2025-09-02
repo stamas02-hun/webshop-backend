@@ -23,9 +23,11 @@ services:
     depends_on:
       - db
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/testdb
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/webshopdb
       SPRING_DATASOURCE_USERNAME: admin
       SPRING_DATASOURCE_PASSWORD: admin
+      JWT_SECRET: 6219acac61d77ca0e1bde1905c8f524b1249a9e26ff16302450fac9fd098209c
+      JWT_EXP: 3600000
   frontend:
     build:
       context: ./frontend

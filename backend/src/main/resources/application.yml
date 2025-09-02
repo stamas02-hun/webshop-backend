@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: backend
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+
+  security:
+    user:
+      name: admin
+      password: admin
+
+  jpa:
+    properties:
+      hibernate:
+        show_sql: true
+
+server:
+  error:
+    include-message: always
+
+logging:
+  level:
+    org:
+      hibernate:
+        sql: DEBUG
+        type: TRACE
+
+webshop:
+  app:
+    jwtSecret: ${JWT_SECRET}
+    jwtExpMs: ${JWT_EXP}

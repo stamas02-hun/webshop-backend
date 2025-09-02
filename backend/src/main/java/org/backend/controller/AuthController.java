@@ -1,0 +1,45 @@
+package org.backend.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.backend.payload.request.LoginRequest;
+import org.backend.payload.response.JwtResponse;
+import org.backend.security.jwt.JwtUtils;
+import org.backend.service.RoleService;
+import org.backend.service.UserDetailsImpl;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/auth")
+@CrossOrigin
+@RequiredArgsConstructor
+public class AuthController {
+
+	private final AuthenticationManager authenticationManager;
+	private final UserDetailsService userDetailsService;
+	private final RoleService roleService;
+	private final PasswordEncoder passwordEncoder;
+	private final JwtUtils jwtUtils;
+
+	@PostMapping("/login")
+	public ResponseEntity<?> login(@Valid @RequestBody LoginRequest loginRequest) {
+		Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+		SecurityContextHolder.getContext().setAuthentication(authentication);
+		String token = jwtUtils.generateToken(authentication);
+		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+
+		return ResponseEntity.ok(new JwtResponse(userDetails.getId(), userDetails.getUsername(), userDetails.getEmail(), userDetails.getAuthorities(), token));
+	}
+
+	@PostMapping("/register")
+	public ResponseEntity<?> register() {
+		return null;
+	}
+}
