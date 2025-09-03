@@ -3,17 +3,17 @@ package org.backend.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.backend.payload.request.LoginRequest;
+import org.backend.payload.request.RegisterRequest;
+import org.backend.payload.response.Response;
 import org.backend.payload.response.JwtResponse;
 import org.backend.security.jwt.JwtUtils;
-import org.backend.service.RoleService;
 import org.backend.service.UserDetailsImpl;
+import org.backend.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -23,9 +23,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
 	private final AuthenticationManager authenticationManager;
-	private final UserDetailsService userDetailsService;
-	private final RoleService roleService;
-	private final PasswordEncoder passwordEncoder;
+	private final UserService userService;
 	private final JwtUtils jwtUtils;
 
 	@PostMapping("/login")
@@ -39,7 +37,8 @@ public class AuthController {
 	}
 
 	@PostMapping("/register")
-	public ResponseEntity<?> register() {
-		return null;
+	public ResponseEntity<String> register(@Valid @RequestBody RegisterRequest registerRequest) {
+		Response response = userService.registerUser(registerRequest);
+		return ResponseEntity.status(response.getStatus()).body(response.getMessage());
 	}
 }
