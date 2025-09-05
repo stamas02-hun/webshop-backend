@@ -2,6 +2,7 @@ package org.backend.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.backend.model.ERole;
 import org.backend.payload.request.LoginRequest;
 import org.backend.payload.request.RegisterRequest;
 import org.backend.payload.response.Response;
@@ -39,6 +40,12 @@ public class AuthController {
 	@PostMapping("/register")
 	public ResponseEntity<String> register(@Valid @RequestBody RegisterRequest registerRequest) {
 		Response response = userService.registerUser(registerRequest);
+		return ResponseEntity.status(response.getStatus()).body(response.getMessage());
+	}
+
+	@PostMapping("/grant-role")
+	public ResponseEntity<String> grantRole(@RequestParam int userId, @RequestParam ERole role) {
+		Response response = userService.grantRole(userId, role);
 		return ResponseEntity.status(response.getStatus()).body(response.getMessage());
 	}
 }

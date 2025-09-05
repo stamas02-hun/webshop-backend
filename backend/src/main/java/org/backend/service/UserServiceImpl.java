@@ -6,8 +6,10 @@ import org.backend.model.Role;
 import org.backend.model.User;
 import org.backend.payload.request.RegisterRequest;
 import org.backend.payload.response.Response;
+import org.backend.repository.RoleRepository;
 import org.backend.repository.UserRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +22,7 @@ public class UserServiceImpl implements UserService {
 	private final UserRepository userRepository;
 	private final RoleService roleService;
 	private final PasswordEncoder passwordEncoder;
+	private final RoleRepository roleRepository;
 
 	@Override
 	public Response registerUser(RegisterRequest registerRequest) {
@@ -40,12 +43,47 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public Response grantRole(long userId, ERole role) {
-		return null;
+		Role newRole = roleService.getRole(role);
+		User user = userRepository.findById(userId).orElse(null);
+
+		if (user == null) {
+			return new Response(HttpStatus.BAD_REQUEST, "User doesn't exist");
+		} else if (newRole == null) {
+			return new Response(HttpStatus.BAD_REQUEST, "Role doesn't exist");
+		} else {
+			if (user.getRoles().contains(newRole)) {
+				return new Response(HttpStatus.BAD_REQUEST, "User (" + user.getUsername() + ") already has role: " + newRole.getRole());
+			}
+			Set<Role> updatedRoles = user.getRoles();
+			updatedRoles.add(newRole);
+			user.setRoles(updatedRoles);
+			userRepository.save(user);
+			return new Response(HttpStatus.OK, "Role " + newRole.getRole() + " granted successfully to user: " + user.getUsername());
+		}
 	}
 
 	@Override
 	public Response revokeRole(long userId, ERole role) {
-		return null;
+		Role oldRole = roleService.getRole(role);
+		User user = userRepository.findById(userId).orElse(null);
+
+		if (user == null) {
+			return new Response(HttpStatus.BAD_REQUEST, "User doesn't exist");
+		} else if (oldRole == null) {
+			return new Response(HttpStatus.BAD_REQUEST, "Role doesn't exist");
+		} else {
+			if (!user.getRoles().contains(oldRole)) {
+				return new Response(HttpStatus.BAD_REQUEST, "User (" + user.getUsername() + ") does not have role: " + oldRole.getRole());
+			} else if (user.getRoles().size() == 1) {
+				if (role.name().equals("ROLE_USER")) {
+					return new Response(HttpStatus.BAD_REQUEST, "Cannot remove USER role from " + user.getUsername() + " as it is their only role.");
+				}
+				else {
+					Set<Role> updatedRoles = new HashSet<>();
+					updatedRoles.add(roleRepository.get);
+				}
+			}
+		}
 	}
 
 	@Override
