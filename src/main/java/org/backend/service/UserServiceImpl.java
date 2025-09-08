@@ -80,8 +80,17 @@ public class UserServiceImpl implements UserService {
 				}
 				else {
 					Set<Role> updatedRoles = new HashSet<>();
-					updatedRoles.add(roleRepository.get);
+					updatedRoles.add(roleService.getRole(ERole.ROLE_USER));
+					user.setRoles(updatedRoles);
+					userRepository.save(user);
+					return new Response(HttpStatus.OK, "Role " + oldRole.getRole() + " revoked from: " + user.getUsername() + ", user role granted.");
 				}
+			} else {
+				Set<Role> updatedRoles = user.getRoles();
+				updatedRoles.remove(oldRole);
+				user.setRoles(updatedRoles);
+				userRepository.save(user);
+				return new Response(HttpStatus.OK, "Role " + oldRole.getRole() + " revoked from: " + user.getUsername());
 			}
 		}
 	}
