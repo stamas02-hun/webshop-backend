@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: backend
+
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
+    driverClassName: org.h2.Driver
+    username: test
+    password:
+
+  security:
+    user:
+      name: admin
+      password: admin
+
+  jpa:
+    properties:
+      hibernate:
+        ddl-auto: true
+
+server:
+  error:
+    include-message: always
+
+logging:
+  level:
+    org:
+      hibernate:
+        sql: DEBUG
+        type: TRACE
+
+webshop:
+  app:
+    jwtSecret: 012345678901234567890132456789TestSecret
+    jwtExpMs: 36000000
