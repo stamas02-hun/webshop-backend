@@ -21,4 +21,22 @@ public class GlobalExceptionHandler {
 		log.error(errorMessage);
 		return response;
 	}
+
+	@ExceptionHandler(RoleNotFoundException.class)
+	@ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+	private Response handleRoleNotFoundException(RoleNotFoundException e, HttpServletRequest request) {
+		Response response = new Response(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
+		String errorMessage = "@" + request.getRequestURI() + " - " + e.getMessage();
+		log.error(errorMessage);
+		return response;
+	}
+
+	@ExceptionHandler(UserNotFoundException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	private Response handleUserNotFoundException(UserNotFoundException e, HttpServletRequest request) {
+		Response response = new Response(HttpStatus.BAD_REQUEST, e.getMessage());
+		String errorMessage = "@" + request.getRequestURI() + " - " + e.getMessage();
+		log.error(errorMessage);
+		return response;
+	}
 }

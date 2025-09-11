@@ -1,6 +1,7 @@
 package org.backend.service;
 
 import lombok.RequiredArgsConstructor;
+import org.backend.exception.UserNotFoundException;
 import org.backend.model.ERole;
 import org.backend.model.Role;
 import org.backend.model.User;
@@ -58,9 +59,9 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public Response revokeRole(long userId, ERole role) {
 		Role oldRole = roleService.getRole(role);
-		User user = userRepository.findById(userId).orElse(null);
+		User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User (ID=" + userId + ") not found in database."));
 
-		if (user == null) {
+		/*if (user == null) {
 			return new Response(HttpStatus.BAD_REQUEST, "User doesn't exist");
 		} else if (oldRole == null) {
 			return new Response(HttpStatus.BAD_REQUEST, "Role doesn't exist");
@@ -85,17 +86,34 @@ public class UserServiceImpl implements UserService {
 				userRepository.save(user);
 				return new Response(HttpStatus.OK, "Role " + oldRole.getRole() + " revoked from: " + user.getUsername());
 			}
+		}*/
+
+		if (!user.getRoles().contains(oldRole)) {
+			return new Response(HttpStatus.BAD_REQUEST, "User (" + user.getUsername() + ") does not have role: " + oldRole.getRole());
+		} else if (user.getRoles().size() == 1) {
+			if (role.name().equals("ROLE_USER")) {
+				return new Response(HttpStatus.BAD_REQUEST, "Cannot remove USER role from " + user.getUsername() + " as it is their only role.");
+			}
+			else {
+				Set<Role> updatedRoles = new HashSet<>();
+				updatedRoles.add(roleService.getRole(ERole.ROLE_USER));
+				user.setRoles(updatedRoles);
+				userRepository.save(user);
+				return new Response(HttpStatus.OK, "Role " + oldRole.getRole() + " revoked from: " + user.getUsername() + ", user role granted.");
+			}
+		} else {
+			Set<Role> updatedRoles = user.getRoles();
+			updatedRoles.remove(oldRole);
+			user.setRoles(updatedRoles);
+			userRepository.save(user);
+			return new Response(HttpStatus.OK, "Role " + oldRole.getRole() + " revoked from: " + user.getUsername());
 		}
 	}
 
 	@Override
 	public Response deleteUser(long userId) {
-		User user = userRepository.findById(userId).orElse(null);
-		if (user != null) {
-			userRepository.delete(user);
-			return new Response(HttpStatus.OK, "User deleted successfully: " + user.getUsername());
-		} else {
-			return new Response(HttpStatus.BAD_REQUEST, "User not found with id: " + userId);
-		}
+		User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User (ID=" + userId + ") not found in database."));
+		userRepository.delete(user);
+		return new Response(HttpStatus.OK, "User deleted successfully: " + user.getUsername());
 	}
 }
