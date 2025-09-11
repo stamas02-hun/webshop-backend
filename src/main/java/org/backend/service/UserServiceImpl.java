@@ -25,12 +25,6 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public Response registerUser(RegisterRequest registerRequest) {
-		if (userRepository.existsByUsername(registerRequest.getUsername())) {
-			return new Response(HttpStatus.BAD_REQUEST, "Username already registered");
-		} else if (userRepository.existsByEmail(registerRequest.getEmail())) {
-			return new Response(HttpStatus.BAD_REQUEST, "Email already registered");
-		}
-
 		User user = new User(registerRequest.getUsername(), passwordEncoder.encode(registerRequest.getPassword()), registerRequest.getEmail());
 		Set<Role> roles = new HashSet<>();
 		Role userRole = roleService.getRole(ERole.ROLE_USER);
