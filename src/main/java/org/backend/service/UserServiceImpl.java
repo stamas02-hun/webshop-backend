@@ -14,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -61,33 +62,6 @@ public class UserServiceImpl implements UserService {
 		Role oldRole = roleService.getRole(role);
 		User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User (ID=" + userId + ") not found in database."));
 
-		/*if (user == null) {
-			return new Response(HttpStatus.BAD_REQUEST, "User doesn't exist");
-		} else if (oldRole == null) {
-			return new Response(HttpStatus.BAD_REQUEST, "Role doesn't exist");
-		} else {
-			if (!user.getRoles().contains(oldRole)) {
-				return new Response(HttpStatus.BAD_REQUEST, "User (" + user.getUsername() + ") does not have role: " + oldRole.getRole());
-			} else if (user.getRoles().size() == 1) {
-				if (role.name().equals("ROLE_USER")) {
-					return new Response(HttpStatus.BAD_REQUEST, "Cannot remove USER role from " + user.getUsername() + " as it is their only role.");
-				}
-				else {
-					Set<Role> updatedRoles = new HashSet<>();
-					updatedRoles.add(roleService.getRole(ERole.ROLE_USER));
-					user.setRoles(updatedRoles);
-					userRepository.save(user);
-					return new Response(HttpStatus.OK, "Role " + oldRole.getRole() + " revoked from: " + user.getUsername() + ", user role granted.");
-				}
-			} else {
-				Set<Role> updatedRoles = user.getRoles();
-				updatedRoles.remove(oldRole);
-				user.setRoles(updatedRoles);
-				userRepository.save(user);
-				return new Response(HttpStatus.OK, "Role " + oldRole.getRole() + " revoked from: " + user.getUsername());
-			}
-		}*/
-
 		if (!user.getRoles().contains(oldRole)) {
 			return new Response(HttpStatus.BAD_REQUEST, "User (" + user.getUsername() + ") does not have role: " + oldRole.getRole());
 		} else if (user.getRoles().size() == 1) {
@@ -115,5 +89,15 @@ public class UserServiceImpl implements UserService {
 		User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User (ID=" + userId + ") not found in database."));
 		userRepository.delete(user);
 		return new Response(HttpStatus.OK, "User deleted successfully: " + user.getUsername());
+	}
+
+	@Override
+	public List<User> getAllUsers() {
+		return userRepository.findAll();
+	}
+
+	@Override
+	public User getUser(long userId) {
+		return userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User (ID=" + userId + ") not found in database."));
 	}
 }
