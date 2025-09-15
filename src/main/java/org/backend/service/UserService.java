@@ -4,6 +4,8 @@ import org.backend.model.ERole;
 import org.backend.model.User;
 import org.backend.payload.request.RegisterRequest;
 import org.backend.payload.response.Response;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -19,4 +21,8 @@ public interface UserService {
 	public List<User> getAllUsers();
 
 	public User getUser(long userId);
+
+	public Page<User> getAllUsersPaginated(Pageable pageable);
+
+	public Page<User> searchByUsernamePaginated(String username, Pageable pageable);
 }

@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.backend.model.ERole;
 import org.backend.model.User;
 import org.backend.service.UserServiceImpl;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -45,5 +47,18 @@ public class UserController {
 	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	public ResponseEntity<String> revokeRole(@RequestParam int id, @RequestParam ERole role) {
 		return ResponseEntity.ok(userService.revokeRole(id, role).getMessage());
+	}
+
+
+	@GetMapping("/page")
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
+	public ResponseEntity<Page<User>> getUsersByPage(@RequestParam int page, @RequestParam int size) {
+		return ResponseEntity.ok(userService.getAllUsersPaginated(PageRequest.of(page, size)));
+	}
+
+	@GetMapping("/search")
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
+	public ResponseEntity<Page<User>> getUsersBySearch(@RequestParam String u, @RequestParam int page, @RequestParam int size) {
+		return ResponseEntity.ok(userService.searchByUsernamePaginated(u, PageRequest.of(page, size)));
 	}
 }

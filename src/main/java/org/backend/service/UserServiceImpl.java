@@ -9,12 +9,16 @@ import org.backend.payload.request.RegisterRequest;
 import org.backend.payload.response.Response;
 import org.backend.repository.RoleRepository;
 import org.backend.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.config.PageableHandlerMethodArgumentResolverCustomizer;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -24,6 +28,7 @@ public class UserServiceImpl implements UserService {
 	private final RoleService roleService;
 	private final PasswordEncoder passwordEncoder;
 	private final RoleRepository roleRepository;
+	private final PageableHandlerMethodArgumentResolverCustomizer pageableCustomizer;
 
 	@Override
 	public Response registerUser(RegisterRequest registerRequest) {
@@ -97,7 +102,17 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
+	public Page<User> getAllUsersPaginated(Pageable pageable) {
+		return userRepository.findAll(pageable);
+	}
+
+	@Override
 	public User getUser(long userId) {
 		return userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User (ID=" + userId + ") not found in database."));
+	}
+
+	@Override
+	public Page<User> searchByUsernamePaginated(String username, Pageable pageable) {
+		return userRepository.findByUsernameContainingIgnoreCase(username, pageable);
 	}
 }
