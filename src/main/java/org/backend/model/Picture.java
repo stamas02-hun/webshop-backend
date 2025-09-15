@@ -18,4 +18,8 @@ public class Picture {
 	private long id;
 
 	private String path;
+
+	public Picture(String path) {
+		this.path = path;
+	}
 }

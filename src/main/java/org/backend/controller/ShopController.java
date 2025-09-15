@@ -1,0 +1,70 @@
+package org.backend.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.backend.model.Category;
+import org.backend.model.Product;
+import org.backend.payload.request.ProductEditRequest;
+import org.backend.payload.request.ProductRequest;
+import org.backend.service.CategoryService;
+import org.backend.service.ProductService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/shop")
+@CrossOrigin
+@RequiredArgsConstructor
+public class ShopController {
+
+	private final ProductService productService;
+	private final CategoryService categoryService;
+
+	@GetMapping("/")
+	public ResponseEntity<Page<Product>> getAllProducts(@RequestParam int page, @RequestParam int size) {
+		return ResponseEntity.ok(productService.getAllProducts(PageRequest.of(page, size)));
+	}
+
+	@GetMapping("/product")
+	public ResponseEntity<Product> getProductById(@RequestParam long id) {
+		return ResponseEntity.ok(productService.getProductById(id));
+	}
+
+	@GetMapping("/categories")
+	public ResponseEntity<List<Category>> getAllCategories() {
+		return ResponseEntity.ok(categoryService.getAllCategories());
+	}
+
+	@GetMapping("/search")
+	public ResponseEntity<Page<Product>> getProductsBySearch(@RequestParam String search, @RequestParam int page, @RequestParam int size) {
+		return ResponseEntity.ok(productService.searchProducts(search, PageRequest.of(page, size)));
+	}
+
+	@GetMapping("/category")
+	public ResponseEntity<Page<Product>> getProductsByCategory(@RequestParam long categoryId, @RequestParam int page, @RequestParam int size) {
+		return ResponseEntity.ok(productService.getProductsBySubCategory(categoryId, PageRequest.of(page, size)));
+	}
+
+	@PostMapping("/new-product")
+	@PreAuthorize("hasRole('ROLE_WORKER')")
+	public ResponseEntity<Product> createNewProduct(@RequestBody ProductRequest productRequest) {
+		return ResponseEntity.ok(productService.newProduct(productRequest));
+	}
+
+	@PostMapping("/edit-product")
+	@PreAuthorize("hasRole('ROLE_WORKER')")
+	public ResponseEntity<Product> editProduct(@RequestBody ProductEditRequest productEditRequest) {
+		return ResponseEntity.ok(productService.editProduct(productEditRequest));
+	}
+
+	@DeleteMapping("/delete-product")
+	@PreAuthorize("hasRole('ROLE_WORKER')")
+	public ResponseEntity<String> deleteProduct(@RequestParam long productId) {
+		productService.deleteProduct(productId);
+		return ResponseEntity.ok("Product (ID=" + productId + ") deleted successfully");
+	}
+}

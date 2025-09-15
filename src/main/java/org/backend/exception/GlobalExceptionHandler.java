@@ -39,4 +39,40 @@ public class GlobalExceptionHandler {
 		log.error(errorMessage);
 		return response;
 	}
+
+	@ExceptionHandler(ProductNotFoundException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	private Response handleProductNotFoundException(ProductNotFoundException e, HttpServletRequest request) {
+		Response response = new Response(HttpStatus.BAD_REQUEST, e.getMessage());
+		String errorMessage = "@" + request.getRequestURI() + " - " + e.getMessage();
+		log.error(errorMessage);
+		return response;
+	}
+
+	@ExceptionHandler(PictureNotFoundException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	private Response handlePictureNotFoundException(PictureNotFoundException e, HttpServletRequest request) {
+		Response response = new Response(HttpStatus.BAD_REQUEST, e.getMessage());
+		String errorMessage = "@" + request.getRequestURI() + " - " + e.getMessage();
+		log.error(errorMessage);
+		return response;
+	}
+
+	@ExceptionHandler(BrandNotFoundException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	private Response handleBrandNotFoundException(BrandNotFoundException e, HttpServletRequest request) {
+		Response response = new Response(HttpStatus.BAD_REQUEST, e.getMessage());
+		String errorMessage = "@" + request.getRequestURI() + " - " + e.getMessage();
+		log.error(errorMessage);
+		return response;
+	}
+
+	@ExceptionHandler(CategoryNotFoundException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	private Response handleCategoryNotFoundException(CategoryNotFoundException e, HttpServletRequest request) {
+		Response response = new Response(HttpStatus.BAD_REQUEST, e.getMessage());
+		String errorMessage = "@" + request.getRequestURI() + " - " + e.getMessage();
+		log.error(errorMessage);
+		return response;
+	}
 }

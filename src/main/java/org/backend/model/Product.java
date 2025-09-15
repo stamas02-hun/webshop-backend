@@ -21,8 +21,8 @@ public class Product {
 	private long id;
 
 	@ManyToOne
-	@JoinColumn(name = "CATEGORY_ID")
-	private Category category;
+	@JoinColumn(name = "SUBCATEGORY_ID")
+	private SubCategory category;
 
 	@ManyToOne
 	@JoinColumn(name = "BRAND_ID")
