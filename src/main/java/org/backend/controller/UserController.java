@@ -17,7 +17,7 @@ import java.util.List;
 public class UserController {
 	private final UserServiceImpl userService;
 
-	@GetMapping("/")
+	@GetMapping("/all")
 	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	public ResponseEntity<List<User>> getUsers() {
 		return ResponseEntity.ok(userService.getAllUsers());
