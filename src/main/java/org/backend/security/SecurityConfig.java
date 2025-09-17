@@ -60,6 +60,8 @@ public class SecurityConfig {
 						.requestMatchers("/error").permitAll()
 						.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 						.requestMatchers("/users/**").permitAll()
+						.requestMatchers("/shop/**").permitAll()
+						.requestMatchers("/pictures/**").permitAll()
 						.anyRequest().authenticated()
 				).formLogin(form -> form.loginPage("/auth/signin").loginProcessingUrl("/auth/signin"));
 

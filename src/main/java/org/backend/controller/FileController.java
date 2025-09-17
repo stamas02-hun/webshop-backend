@@ -25,8 +25,8 @@ public class FileController {
 
 	@PostMapping("/upload")
 	@PreAuthorize("hasRole('ROLE_WORKER') || hasRole('ROLE_ADMIN')")
-	public ResponseEntity<List<String>> uploadPictures(@RequestParam MultipartFile[] pictures) {
-		List<String> pictureList = pictureUploadService.uploadPictures(pictures);
+	public ResponseEntity<List<Long>> uploadPictures(@RequestParam MultipartFile[] pictures) {
+		List<Long> pictureList = pictureUploadService.uploadPictures(pictures);
 		return ResponseEntity.ok(pictureList);
 	}
 }

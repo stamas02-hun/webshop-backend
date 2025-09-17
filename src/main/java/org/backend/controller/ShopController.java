@@ -1,10 +1,12 @@
 package org.backend.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.backend.model.Brand;
 import org.backend.model.Category;
 import org.backend.model.Product;
 import org.backend.payload.request.ProductEditRequest;
 import org.backend.payload.request.ProductRequest;
+import org.backend.service.BrandService;
 import org.backend.service.CategoryService;
 import org.backend.service.ProductService;
 import org.springframework.data.domain.Page;
@@ -23,6 +25,7 @@ public class ShopController {
 
 	private final ProductService productService;
 	private final CategoryService categoryService;
+	private final BrandService brandService;
 
 	@GetMapping("/")
 	public ResponseEntity<Page<Product>> getAllProducts(@RequestParam int page, @RequestParam int size) {
@@ -34,9 +37,14 @@ public class ShopController {
 		return ResponseEntity.ok(productService.getProductById(id));
 	}
 
-	@GetMapping("/categories")
+	@GetMapping("/get-categories")
 	public ResponseEntity<List<Category>> getAllCategories() {
 		return ResponseEntity.ok(categoryService.getAllCategories());
+	}
+
+	@GetMapping("/get-brands")
+	public ResponseEntity<List<Brand>> getAllBrands() {
+		return ResponseEntity.ok(brandService.findAll());
 	}
 
 	@GetMapping("/search")
@@ -44,7 +52,7 @@ public class ShopController {
 		return ResponseEntity.ok(productService.searchProducts(search, PageRequest.of(page, size)));
 	}
 
-	@GetMapping("/category")
+	@GetMapping("/get-produts")
 	public ResponseEntity<Page<Product>> getProductsByCategory(@RequestParam long categoryId, @RequestParam int page, @RequestParam int size) {
 		return ResponseEntity.ok(productService.getProductsBySubCategory(categoryId, PageRequest.of(page, size)));
 	}
@@ -59,6 +67,12 @@ public class ShopController {
 	@PreAuthorize("hasRole('ROLE_WORKER')")
 	public ResponseEntity<Product> editProduct(@RequestBody ProductEditRequest productEditRequest) {
 		return ResponseEntity.ok(productService.editProduct(productEditRequest));
+	}
+
+	@PostMapping("/set-products-pictures")
+	@PreAuthorize("hasRole('ROLE_WORKER')")
+	public ResponseEntity<Product> setProductPictures(@RequestParam long productId, @RequestBody List<Long> pictureIds) {
+		return ResponseEntity.ok(productService.setProductsPictures(productId, pictureIds));
 	}
 
 	@DeleteMapping("/delete-product")

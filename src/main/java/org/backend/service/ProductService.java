@@ -6,6 +6,8 @@ import org.backend.payload.request.ProductRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
+
 public interface ProductService {
 	Page<Product> getAllProducts(Pageable pageable);
 
@@ -22,4 +24,6 @@ public interface ProductService {
 	Page<Product> getProductsByBrand(long brandId, Pageable pageable);
 
 	void deleteProduct(long id);
+
+	Product setProductsPictures(long productId, List<Long> pictureIds);
 }

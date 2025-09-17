@@ -6,7 +6,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 public interface PictureUploadService {
-	List<String> uploadPictures(MultipartFile[] files);
+	List<Long> uploadPictures(MultipartFile[] files);
 
 	Resource loadPicture(String path);
 }

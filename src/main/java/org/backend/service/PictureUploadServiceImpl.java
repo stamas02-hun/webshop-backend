@@ -37,8 +37,8 @@ public class PictureUploadServiceImpl implements PictureUploadService {
 	}
 
 	@Override
-	public List<String> uploadPictures(MultipartFile[] files) {
-		List<String> fileNames = new ArrayList<>();
+	public List<Long> uploadPictures(MultipartFile[] files) {
+		List<Long> pictureIds = new ArrayList<>();
 
 		for (MultipartFile file : files) {
 			String fileName = UUID.randomUUID().toString() + ".jpg";
@@ -46,15 +46,14 @@ public class PictureUploadServiceImpl implements PictureUploadService {
 			try {
 				Path savePath = storagePath.resolve(fileName);
 				Files.copy(file.getInputStream(), savePath);
-				fileNames.add(fileName);
-				pictureService.savePicture(savePath.toString());
+				pictureIds.add(pictureService.savePicture(savePath.toString()).getId());
 			}
 			catch (IOException e) {
 				log.error("Couldn't save picture file:\n{}", e.getMessage());
 			}
 		}
 
-		return fileNames;
+		return pictureIds;
 	}
 
 	@Override

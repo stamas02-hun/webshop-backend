@@ -3,6 +3,7 @@ package org.backend.service;
 import lombok.RequiredArgsConstructor;
 import org.backend.exception.ProductNotFoundException;
 import org.backend.model.Brand;
+import org.backend.model.Picture;
 import org.backend.model.Product;
 import org.backend.model.SubCategory;
 import org.backend.payload.request.ProductEditRequest;
@@ -12,12 +13,17 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 @Service
 @RequiredArgsConstructor
 public class ProductServiceImpl implements ProductService {
 	private final ProductRepository productRepository;
 	private final SubCategoryServiceImpl subCategoryService;
 	private final BrandServiceImpl brandService;
+	private final PictureServiceImpl pictureService;
 
 	@Override
 	public Page<Product> getAllProducts(Pageable pageable) {
@@ -76,5 +82,18 @@ public class ProductServiceImpl implements ProductService {
 	public void deleteProduct(long id) {
 		Product product = productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException("Product (ID=" + id + ") not found"));
 		productRepository.delete(product);
+	}
+
+	@Override
+	public Product setProductsPictures(long productId, List<Long> pictureIds) {
+		Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException("Product (ID=" + productId + ") not found"));
+
+		Set<Picture> newPictures = new HashSet<>();
+		for (Long pictureId : pictureIds) {
+			newPictures.add(pictureService.getPicture(pictureId));
+		}
+
+		product.setPictures(newPictures);
+		return productRepository.save(product);
 	}
 }
