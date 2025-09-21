@@ -21,6 +21,14 @@ server:
   error:
     include-message: always
 
+  port: 8443
+
+  ssl:
+    key-store: classpath:keystore.p12
+    key-store-type: PKCS12
+    key-store-password: ${SERVER_SSL_KEYSTORE_PW}
+    key-alias: ${SERVER_SSL_KEYSTORE_ALIAS}
+
 logging:
   level:
     org:
@@ -32,3 +40,4 @@ webshop:
   app:
     jwtSecret: ${JWT_SECRET}
     jwtExpMs: ${JWT_EXP}
+    jwtRefreshExpMs: ${JWT_REFRESH_EXP}

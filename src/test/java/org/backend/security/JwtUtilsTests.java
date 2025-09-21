@@ -26,12 +26,11 @@ public class JwtUtilsTests {
 	@Test
 	void jwtUtilsGenerateAndValidateTokenShouldWork() {
 		UserDetailsImpl userDetails = new UserDetailsImpl(1, "testuser", "******", "test@mail.com", Collections.emptySet());
-		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-		String token = jwtUtils.generateToken(authentication);
+		String token = jwtUtils.generateToken(userDetails);
 
 		assertNotNull(token);
 		assertTrue(jwtUtils.validateToken(token));
-		assertEquals(jwtUtils.getUsernameFromToken(token), authentication.getName());
+		assertEquals(jwtUtils.getUsernameFromToken(token), userDetails.getUsername());
 	}
 
 	@Test

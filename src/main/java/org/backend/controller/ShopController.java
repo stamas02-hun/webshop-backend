@@ -19,7 +19,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/shop")
-@CrossOrigin
 @RequiredArgsConstructor
 public class ShopController {
 

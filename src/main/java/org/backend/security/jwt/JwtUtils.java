@@ -19,13 +19,23 @@ public class JwtUtils {
 	@Value("${webshop.app.jwtExpMs}")
 	private int jwtExpInMs;
 
-	public String generateToken(Authentication authentication) {
-		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+	@Value("${webshop.app.jwtRefreshExpMs}")
+	private int jwtRefreshExpInMs;
 
+	public String generateToken(UserDetailsImpl userDetails) {
 		return Jwts.builder()
 				.setSubject(userDetails.getUsername())
 				.setIssuedAt(new Date())
 				.setExpiration(new Date(System.currentTimeMillis() + jwtExpInMs))
+				.signWith(key(), SignatureAlgorithm.HS256)
+				.compact();
+	}
+
+	public String generateRefreshToken(UserDetailsImpl userDetails) {
+		return Jwts.builder()
+				.setSubject(userDetails.getUsername())
+				.setIssuedAt(new Date())
+				.setExpiration(new Date(System.currentTimeMillis() + jwtRefreshExpInMs))
 				.signWith(key(), SignatureAlgorithm.HS256)
 				.compact();
 	}

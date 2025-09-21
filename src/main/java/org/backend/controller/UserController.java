@@ -14,7 +14,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/users")
-@CrossOrigin
 @RequiredArgsConstructor
 public class UserController {
 	private final UserServiceImpl userService;

@@ -12,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/pictures")
-@CrossOrigin
 @RequiredArgsConstructor
 public class FileController {
 

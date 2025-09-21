@@ -33,3 +33,4 @@ webshop:
   app:
     jwtSecret: 012345678901234567890132456789TestSecret
     jwtExpMs: 36000000
+    jwtRefreshExpMs: 360000000
