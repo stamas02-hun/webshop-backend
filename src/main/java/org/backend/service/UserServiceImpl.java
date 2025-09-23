@@ -115,4 +115,14 @@ public class UserServiceImpl implements UserService {
 	public Page<User> searchByUsernamePaginated(String username, Pageable pageable) {
 		return userRepository.findByUsernameContainingIgnoreCase(username, pageable);
 	}
+
+	@Override
+	public Page<User> getAllUsersByRolePaginated(ERole role, Pageable pageable) {
+		return userRepository.findByRoles_Role(role, pageable);
+	}
+
+	@Override
+	public Page<User> searchByUsernameAndRolePaginated(String username, ERole role, Pageable pageable) {
+		return userRepository.findByRoles_RoleAndUsernameContainingIgnoreCase(role, username, pageable);
+	}
 }

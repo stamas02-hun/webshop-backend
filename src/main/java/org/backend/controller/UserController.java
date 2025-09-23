@@ -60,4 +60,16 @@ public class UserController {
 	public ResponseEntity<Page<User>> getUsersBySearch(@RequestParam String u, @RequestParam int page, @RequestParam int size) {
 		return ResponseEntity.ok(userService.searchByUsernamePaginated(u, PageRequest.of(page, size)));
 	}
+
+	@GetMapping("/role")
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
+	public ResponseEntity<Page<User>> getUsersByRole(@RequestParam ERole r, @RequestParam int page, @RequestParam int size) {
+		return ResponseEntity.ok(userService.getAllUsersByRolePaginated(r, PageRequest.of(page, size)));
+	}
+
+	@GetMapping("/search-with-role")
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
+	public ResponseEntity<Page<User>> getUsersByUsernameAndRole(@RequestParam String u, @RequestParam ERole r, @RequestParam int page, @RequestParam int size) {
+		return ResponseEntity.ok(userService.searchByUsernameAndRolePaginated(u, r, PageRequest.of(page, size)));
+	}
 }

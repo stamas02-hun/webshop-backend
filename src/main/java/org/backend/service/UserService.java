@@ -25,4 +25,8 @@ public interface UserService {
 	public Page<User> getAllUsersPaginated(Pageable pageable);
 
 	public Page<User> searchByUsernamePaginated(String username, Pageable pageable);
+
+	public Page<User> getAllUsersByRolePaginated(ERole role, Pageable pageable);
+
+	public Page<User> searchByUsernameAndRolePaginated(String username, ERole role, Pageable pageable);
 }
