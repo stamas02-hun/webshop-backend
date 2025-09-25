@@ -51,9 +51,24 @@ public class ShopController {
 		return ResponseEntity.ok(productService.searchProducts(search, PageRequest.of(page, size)));
 	}
 
-	@GetMapping("/get-produts")
+	@GetMapping("/get-products-by-category")
 	public ResponseEntity<Page<Product>> getProductsByCategory(@RequestParam long categoryId, @RequestParam int page, @RequestParam int size) {
 		return ResponseEntity.ok(productService.getProductsBySubCategory(categoryId, PageRequest.of(page, size)));
+	}
+
+	@GetMapping("/search-products-with-category")
+	public ResponseEntity<Page<Product>> searchProductsWithCategory(@RequestParam long categoryId, @RequestParam String search, @RequestParam int page, @RequestParam int size) {
+		return ResponseEntity.ok(productService.searchProductsWithCategory(categoryId, search, PageRequest.of(page, size)));
+	}
+
+	@GetMapping("/get-products-by-brand")
+	public ResponseEntity<Page<Product>> getProductsByBrand(@RequestParam long brandId, @RequestParam int page, @RequestParam int size) {
+		return ResponseEntity.ok(productService.getProductsByBrand(brandId, PageRequest.of(page, size)));
+	}
+
+	@GetMapping("/search-products-with-brand")
+	public ResponseEntity<Page<Product>> searchProductsWithBrand(@RequestParam long brandId, @RequestParam String search, @RequestParam int page, @RequestParam int size) {
+		return ResponseEntity.ok(productService.searchProductsWithBrand(brandId, search, PageRequest.of(page, size)));
 	}
 
 	@PostMapping("/new-product")

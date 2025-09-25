@@ -21,7 +21,11 @@ public interface ProductService {
 
 	Page<Product> getProductsBySubCategory(long categoryId, Pageable pageable);
 
+	Page<Product> searchProductsWithCategory(long categoryId, String searchText, Pageable pageable);
+
 	Page<Product> getProductsByBrand(long brandId, Pageable pageable);
+
+	Page<Product> searchProductsWithBrand(long brandId, String searchText, Pageable pageable);
 
 	void deleteProduct(long id);
 

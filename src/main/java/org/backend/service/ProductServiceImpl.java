@@ -63,7 +63,7 @@ public class ProductServiceImpl implements ProductService {
 
 	@Override
 	public Page<Product> searchProducts(String searchText, Pageable pageable) {
-		return productRepository.findAllByNameLike(searchText, pageable);
+		return productRepository.searchByBrandAndOrName(searchText, pageable);
 	}
 
 	@Override
@@ -73,9 +73,18 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	@Override
+	public Page<Product> searchProductsWithCategory(long categoryId, String searchText, Pageable pageable) {
+		return productRepository.searchWithCategory(categoryId, searchText, pageable);
+	}
+
+	@Override
 	public Page<Product> getProductsByBrand(long brandId, Pageable pageable) {
-		Brand brand = brandService.findById(brandId);
-		return productRepository.findAllByBrand(brand, pageable);
+		return productRepository.findAllByBrand_Id(brandId, pageable);
+	}
+
+	@Override
+	public Page<Product> searchProductsWithBrand(long brandId, String searchText, Pageable pageable) {
+		return productRepository.searchWithBrand(brandId, searchText, pageable);
 	}
 
 	@Override

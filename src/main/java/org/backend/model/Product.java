@@ -38,6 +38,7 @@ public class Product {
 			joinColumns = {@JoinColumn(name = "PRODUCT_ID", referencedColumnName = "ID", nullable = false)},
 			inverseJoinColumns = {@JoinColumn(name = "PICTURE_ID", referencedColumnName = "ID", nullable = false)}
 	)
+	@OrderBy("id ASC")
 	private Set<Picture> pictures = new HashSet<>();
 
 	private int price;
