@@ -105,4 +105,12 @@ public class ProductServiceImpl implements ProductService {
 		product.setPictures(newPictures);
 		return productRepository.save(product);
 	}
+
+	@Override
+	public int updateStock(long productId, int stock) {
+		Product product = getProductById(productId);
+		product.setStock(product.getStock() + stock);
+		productRepository.save(product);
+		return product.getStock();
+	}
 }

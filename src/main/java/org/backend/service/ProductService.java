@@ -30,4 +30,6 @@ public interface ProductService {
 	void deleteProduct(long id);
 
 	Product setProductsPictures(long productId, List<Long> pictureIds);
+
+	int updateStock(long productId, int stock);
 }

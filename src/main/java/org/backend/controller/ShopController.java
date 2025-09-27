@@ -95,4 +95,11 @@ public class ShopController {
 		productService.deleteProduct(productId);
 		return ResponseEntity.ok("Product (ID=" + productId + ") deleted successfully");
 	}
+
+	@PostMapping("/add-stock")
+	@PreAuthorize("hasRole('ROLE_WORKER')")
+	public ResponseEntity<String> addStock(@RequestParam("id") long productId, @RequestParam("q") int quantity) {
+		int newStock = productService.updateStock(productId, quantity);
+		return ResponseEntity.ok("Product's (ID=" + productId + ") stock updated succesfuly" + newStock);
+	}
 }
