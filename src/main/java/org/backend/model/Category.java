@@ -25,7 +25,8 @@ public class Category {
 
 	private String iconImport;
 
-	@OneToMany (cascade = CascadeType.ALL)
+	@OneToMany(fetch = FetchType.EAGER)
+	@OrderBy("name ASC")
 	@JoinTable (
 			name = "categories_subcategories",
 			joinColumns = {@JoinColumn(name = "CATEGORY_ID", referencedColumnName = "ID", nullable = false)},

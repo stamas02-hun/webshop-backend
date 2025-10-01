@@ -1,5 +1,7 @@
 package org.backend.service;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import org.backend.exception.UserNotFoundException;
 import org.backend.model.ERole;
@@ -7,7 +9,6 @@ import org.backend.model.Role;
 import org.backend.model.User;
 import org.backend.payload.request.RegisterRequest;
 import org.backend.payload.response.Response;
-import org.backend.repository.RoleRepository;
 import org.backend.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +19,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -27,7 +27,6 @@ public class UserServiceImpl implements UserService {
 	private final UserRepository userRepository;
 	private final RoleService roleService;
 	private final PasswordEncoder passwordEncoder;
-	private final RoleRepository roleRepository;
 	private final PageableHandlerMethodArgumentResolverCustomizer pageableCustomizer;
 
 	@Override
@@ -51,10 +50,10 @@ public class UserServiceImpl implements UserService {
 		} else if (newRole == null) {
 			return new Response(HttpStatus.BAD_REQUEST, "Role doesn't exist");
 		} else {
-			if (user.getRoles().contains(newRole)) {
-				return new Response(HttpStatus.BAD_REQUEST, "User (" + user.getUsername() + ") already has role: " + newRole.getRole());
-			}
 			Set<Role> updatedRoles = user.getRoles();
+			if (updatedRoles.contains(newRole)) {
+				return new Response(HttpStatus.BAD_REQUEST, "Role already exists");
+			}
 			updatedRoles.add(newRole);
 			user.setRoles(updatedRoles);
 			userRepository.save(user);

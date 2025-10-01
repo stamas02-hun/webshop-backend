@@ -3,6 +3,7 @@ package org.backend.controller;
 import lombok.RequiredArgsConstructor;
 import org.backend.model.ERole;
 import org.backend.model.User;
+import org.backend.payload.response.Response;
 import org.backend.service.UserServiceImpl;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -39,15 +40,17 @@ public class UserController {
 	@PostMapping("/grant-role")
 	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	public ResponseEntity<String> grantRole(@RequestParam int id, @RequestParam ERole role) {
-		return ResponseEntity.ok(userService.grantRole(id, role).getMessage());
+		Response response = userService.grantRole(id, role);
+		return ResponseEntity.status(response.getStatus()).body(response.getMessage());
 	}
 
 	@PostMapping("/revoke-role")
 	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	public ResponseEntity<String> revokeRole(@RequestParam int id, @RequestParam ERole role) {
-		return ResponseEntity.ok(userService.revokeRole(id, role).getMessage());
-	}
+		Response response = userService.revokeRole(id, role);
+		return ResponseEntity.status(response.getStatus()).body(response.getMessage());
 
+	}
 
 	@GetMapping("/page")
 	@PreAuthorize("hasRole('ROLE_ADMIN')")

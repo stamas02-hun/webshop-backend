@@ -32,7 +32,7 @@ public class Product {
 
 	private String description;
 
-	@ManyToMany(fetch = FetchType.LAZY)
+	@ManyToMany(fetch = FetchType.EAGER)
 	@JoinTable(
 			name = "products_pictures",
 			joinColumns = {@JoinColumn(name = "PRODUCT_ID", referencedColumnName = "ID", nullable = false)},

@@ -1,6 +1,6 @@
 package org.backend.service;
 
-import org.aspectj.lang.annotation.Before;
+import org.backend.exception.RoleNotFoundException;
 import org.backend.model.ERole;
 import org.backend.model.Role;
 import org.backend.repository.RoleRepository;
@@ -15,7 +15,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
-public class RoleServiceImplTest {
+public class RoleServiceUnitTest {
 
 	@Mock
 	private RoleRepository roleRepository;
@@ -48,8 +48,8 @@ public class RoleServiceImplTest {
 	public void RoleServiceShouldReturnNullIfRoleNotFound() {
 		when(roleRepository.findByRole(ERole.ROLE_USER)).thenReturn(Optional.empty());
 
-		Role response = roleService.getRole(ERole.ROLE_USER);
-
-		assertNull(response);
+		assertThrows(RoleNotFoundException.class, () -> {
+			roleService.getRole(ERole.ROLE_USER);
+		});
 	}
 }

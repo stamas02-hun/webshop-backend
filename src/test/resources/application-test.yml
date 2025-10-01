@@ -2,21 +2,22 @@ spring:
   application:
     name: backend
 
-  datasource:
-    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
-    driverClassName: org.h2.Driver
-    username: test
-    password:
-
   security:
     user:
       name: admin
       password: admin
 
+  datasource:
+    url: jdbc:tc:postgresql:16:///testdb
+    username: test
+    password: test
+
   jpa:
     properties:
       hibernate:
-        ddl-auto: true
+        ddl-auto: false
+        format_sql: true
+    show-sql: true
 
 server:
   error:

@@ -30,23 +30,12 @@ import java.util.Arrays;
 public class AuthController {
 
 	private final AuthenticationManager authenticationManager;
-	private final UserDetailServiceImpl userDetailService;
 	private final UserService userService;
 	private final JwtUtils jwtUtils;
 	private final UserDetailServiceImpl userDetailServiceImpl;
 
 	@Value("${webshop.app.jwtRefreshExpMs}")
 	private int cookieMaxAge;
-
-	/*@PostMapping("/login")
-	public ResponseEntity<?> login(@Valid @RequestBody LoginRequest loginRequest) {
-		Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
-		SecurityContextHolder.getContext().setAuthentication(authentication);
-		String token = jwtUtils.generateToken(authentication);
-		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-
-		return ResponseEntity.ok(new JwtResponse(userDetails.getId(), userDetails.getUsername(), userDetails.getEmail(), userDetails.getAuthorities(), token));
-	}*/
 
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody @Valid LoginRequest loginRequest, HttpServletResponse response) {
