@@ -7,7 +7,6 @@ import org.backend.payload.response.Response;
 import org.backend.service.UserServiceImpl;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -42,7 +41,6 @@ public class UserController {
 	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	public ResponseEntity<User> grantRole(@RequestParam int id, @RequestParam ERole role) {
 		Response response = userService.grantRole(id, role);
-		//return ResponseEntity.status(response.getStatus()).body(response.getMessage());
 		return ResponseEntity.status(response.getStatus()).body(userService.getUser(id));
 	}
 
