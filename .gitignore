@@ -1,0 +1,6 @@
+/uploads
+/target
+/logs
+src/main/resources/keystore.p12
+.idea/compiler.xml
+/.idea
