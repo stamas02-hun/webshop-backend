@@ -69,6 +69,7 @@ public class SecurityConfig {
 						.requestMatchers("/users/**").permitAll()
 						.requestMatchers("/shop/**").permitAll()
 						.requestMatchers("/pictures/**").permitAll()
+                        .requestMatchers("/cart/**").permitAll()
 						.anyRequest().authenticated()
 				).formLogin(form -> form.loginPage("/auth/signin").loginProcessingUrl("/auth/signin"));
 
