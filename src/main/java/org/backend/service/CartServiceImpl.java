@@ -6,6 +6,7 @@ import org.backend.exception.UserNotFoundException;
 import org.backend.model.Cart;
 import org.backend.model.CartItem;
 import org.backend.model.Product;
+import org.backend.payload.response.CartDto;
 import org.backend.repository.CartItemRepository;
 import org.backend.repository.CartRepository;
 import org.backend.repository.ProductRepository;
@@ -22,17 +23,13 @@ public class CartServiceImpl implements CartService {
     private final UserRepository userRepository;
 
     @Override
-    public Cart getUserCart(Long userId) {
-        return cartRepository.findCartByUserId(userId).orElseGet(() -> {
-            Cart cart = new Cart();
-            cart.setUser(userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found")));
-            return cartRepository.save(cart);
-        });
+    public CartDto getUserCart(Long userId) {
+        return new CartDto(getCart(userId));
     }
 
     @Override
-    public Cart addProductToCart(Long userId, Long productId, int quantity) {
-        Cart cart = getUserCart(userId);
+    public CartDto addProductToCart(Long userId, Long productId, int quantity) {
+        Cart cart = getCart(userId);
         Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException("Product not found"));
         CartItem cartItem = cartItemRepository.findByCartIdAndProductId(cart.getId(), productId).orElseGet(() -> {
             CartItem newCartItem = new CartItem();
@@ -48,8 +45,8 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    public Cart updateProductQuantity(Long userId, Long productId, int quantity) {
-        Cart cart = getUserCart(userId);
+    public CartDto updateProductQuantity(Long userId, Long productId, int quantity) {
+        Cart cart = getCart(userId);
         CartItem cartItem = cartItemRepository.findByCartIdAndProductId(cart.getId(), productId).orElseThrow();
         cartItem.setQuantity(quantity);
         cartItemRepository.save(cartItem);
@@ -58,10 +55,18 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    public Cart removeProductFromCart(Long userId, Long productId) {
-        Cart cart = getUserCart(userId);
+    public CartDto removeProductFromCart(Long userId, Long productId) {
+        Cart cart = getCart(userId);
         cartItemRepository.findByCartIdAndProductId(cart.getId(), productId).ifPresent(cartItemRepository::delete);
 
         return getUserCart(userId);
+    }
+
+    private Cart getCart(Long userId) {
+        return cartRepository.findCartByUserId(userId).orElseGet(() -> {
+            Cart newCart = new Cart();
+            newCart.setUser(userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found")));
+            return cartRepository.save(newCart);
+        });
     }
 }

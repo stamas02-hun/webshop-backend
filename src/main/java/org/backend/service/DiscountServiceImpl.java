@@ -1,0 +1,42 @@
+package org.backend.service;
+
+import lombok.RequiredArgsConstructor;
+import org.backend.model.Discount;
+import org.backend.payload.request.DiscountRequest;
+import org.backend.repository.DiscountRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class DiscountServiceImpl implements DiscountService {
+
+	private final DiscountRepository discountRepository;
+
+	@Override
+	public Page<Discount> getActiveDiscounts(Pageable pageable) {
+		return discountRepository.findAll(pageable);
+	}
+
+	@Override
+	public Discount newDiscount(DiscountRequest discountRequest) {
+		Discount discount = new Discount();
+		discount.setValue(discountRequest.getValue());
+		discount.setValue(discountRequest.getValue());
+		discount.setAppliesTo(discountRequest.getAppliesTo());
+		discount.setTarget(discountRequest.getTarget());
+		discount.setStartTime(discountRequest.getStartTime());
+		discount.setEndTime(discountRequest.getEndTime());
+		discount.setActive(discountRequest.isActive());
+
+		return discountRepository.save(discount);
+	}
+
+	@Override
+	public Discount disableDiscount(long discountId) {
+		Discount discount = discountRepository.findById(discountId).orElseThrow();
+		discount.setActive(false);
+		return discountRepository.save(discount);
+	}
+}

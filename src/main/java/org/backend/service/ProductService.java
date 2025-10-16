@@ -1,35 +1,35 @@
 package org.backend.service;
 
-import org.backend.model.Product;
 import org.backend.payload.request.ProductEditRequest;
 import org.backend.payload.request.ProductRequest;
+import org.backend.payload.response.ProductDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
 public interface ProductService {
-	Page<Product> getAllProducts(Pageable pageable);
+	Page<ProductDto> getAllProducts(Pageable pageable);
 
-	Product getProductById(long id);
+	ProductDto getProductById(long id);
 
-	Product newProduct(ProductRequest productRequest);
+	ProductDto newProduct(ProductRequest productRequest);
 
-	Product editProduct(ProductEditRequest productEditRequest);
+	ProductDto editProduct(ProductEditRequest productEditRequest);
 
-	Page<Product> searchProducts(String searchText, Pageable pageable);
+	Page<ProductDto> searchProducts(String searchText, Pageable pageable);
 
-	Page<Product> getProductsBySubCategory(long categoryId, Pageable pageable);
+	Page<ProductDto> getProductsBySubCategory(long categoryId, Pageable pageable);
 
-	Page<Product> searchProductsWithCategory(long categoryId, String searchText, Pageable pageable);
+	Page<ProductDto> searchProductsWithCategory(long categoryId, String searchText, Pageable pageable);
 
-	Page<Product> getProductsByBrand(long brandId, Pageable pageable);
+	Page<ProductDto> getProductsByBrand(long brandId, Pageable pageable);
 
-	Page<Product> searchProductsWithBrand(long brandId, String searchText, Pageable pageable);
+	Page<ProductDto> searchProductsWithBrand(long brandId, String searchText, Pageable pageable);
 
 	void deleteProduct(long id);
 
-	Product setProductsPictures(long productId, List<Long> pictureIds);
+	ProductDto setProductsPictures(long productId, List<Long> pictureIds);
 
 	int updateStock(long productId, int stock);
 }

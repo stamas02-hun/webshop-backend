@@ -43,7 +43,7 @@ public class Product {
 
 	private int price;
 
-	private int discount = 0;
+	//private int discount = 0;
 
 	private int stock;
 }

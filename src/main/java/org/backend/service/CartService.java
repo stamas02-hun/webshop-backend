@@ -1,14 +1,14 @@
 package org.backend.service;
 
-import org.backend.model.Cart;
+import org.backend.payload.response.CartDto;
 
 public interface CartService {
 
-    public Cart getUserCart(Long userId);
+    public CartDto getUserCart(Long userId);
 
-    public Cart addProductToCart(Long userId, Long productId, int quantity);
+    public CartDto addProductToCart(Long userId, Long productId, int quantity);
 
-    public Cart updateProductQuantity(Long userId, Long productId, int quantity);
+    public CartDto updateProductQuantity(Long userId, Long productId, int quantity);
 
-    public Cart removeProductFromCart(Long userId, Long productId);
+    public CartDto removeProductFromCart(Long userId, Long productId);
 }
