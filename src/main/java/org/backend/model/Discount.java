@@ -23,7 +23,8 @@ public class Discount {
 	@NotNull
 	private double value;
 
-	@NotNull
+	@Enumerated(EnumType.STRING)
+	@Column(name = "applies_to", columnDefinition = "discount_cat")
 	private EAppliesTo appliesTo;
 
 	@NotNull

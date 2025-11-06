@@ -8,6 +8,7 @@ import org.backend.model.Product;
 import org.backend.model.SubCategory;
 
 import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -22,11 +23,13 @@ public class ProductDto {
 
 	private String description;
 
-	private List<Picture> pictures;
+	private Set<Picture> pictures;
 
 	private int price;
 
 	private Double discount = null;
+
+	private Double discountedPrice = null;
 
 	private int stock;
 
@@ -36,7 +39,7 @@ public class ProductDto {
 		this.brand = product.getBrand();
 		this.name = product.getName();
 		this.description = product.getDescription();
-		this.pictures = product.getPictures().stream().toList();
+		this.pictures = product.getPictures();
 		this.price = product.getPrice();
 		this.stock = product.getStock();
 	}

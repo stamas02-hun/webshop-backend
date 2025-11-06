@@ -2,7 +2,9 @@ package org.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.backend.model.Discount;
+import org.backend.model.EAppliesTo;
 import org.backend.payload.request.DiscountRequest;
+import org.backend.payload.response.ProductDto;
 import org.backend.repository.DiscountRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,7 +25,6 @@ public class DiscountServiceImpl implements DiscountService {
 	public Discount newDiscount(DiscountRequest discountRequest) {
 		Discount discount = new Discount();
 		discount.setValue(discountRequest.getValue());
-		discount.setValue(discountRequest.getValue());
 		discount.setAppliesTo(discountRequest.getAppliesTo());
 		discount.setTarget(discountRequest.getTarget());
 		discount.setStartTime(discountRequest.getStartTime());
@@ -31,6 +32,15 @@ public class DiscountServiceImpl implements DiscountService {
 		discount.setActive(discountRequest.isActive());
 
 		return discountRepository.save(discount);
+	}
+
+	@Override
+	public Discount getDiscount(ProductDto product) {
+		Discount discount = discountRepository.getDiscountForProduct(product.getId());
+		if (discount == null) {
+			discount = discountRepository.getDiscountForCategory(product.getCategory().getId());
+		}
+		return discount;
 	}
 
 	@Override

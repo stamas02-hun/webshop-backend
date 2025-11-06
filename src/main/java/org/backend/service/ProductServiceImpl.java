@@ -2,10 +2,7 @@ package org.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.backend.exception.ProductNotFoundException;
-import org.backend.model.Brand;
-import org.backend.model.Picture;
-import org.backend.model.Product;
-import org.backend.model.SubCategory;
+import org.backend.model.*;
 import org.backend.payload.request.ProductEditRequest;
 import org.backend.payload.request.ProductRequest;
 import org.backend.payload.response.ProductDto;
@@ -25,15 +22,18 @@ public class ProductServiceImpl implements ProductService {
 	private final SubCategoryServiceImpl subCategoryService;
 	private final BrandServiceImpl brandService;
 	private final PictureServiceImpl pictureService;
+	private final DiscountService discountService;
 
 	@Override
 	public Page<ProductDto> getAllProducts(Pageable pageable) {
-		return productRepository.findAll(pageable).map(ProductDto::new);
+		Page<ProductDto> page = productRepository.findAll(pageable).map(ProductDto::new);
+		return page.map(this::setDiscount);
 	}
 
 	@Override
 	public ProductDto getProductById(long id) {
-		return new ProductDto(productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException("Product (ID=" + id + ") not found")));
+		ProductDto productDto = new ProductDto(productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException("Product (ID=" + id + ") not found")));
+		return setDiscount(productDto);
 	}
 
 	@Override
@@ -64,28 +64,34 @@ public class ProductServiceImpl implements ProductService {
 
 	@Override
 	public Page<ProductDto> searchProducts(String searchText, Pageable pageable) {
-		return productRepository.searchByBrandAndOrName(searchText, pageable).map(ProductDto::new);
+		Page<ProductDto> page = productRepository.searchByBrandAndOrName(searchText, pageable).map(ProductDto::new);
+
+		return page.map(this::setDiscount);
 	}
 
 	@Override
 	public Page<ProductDto> getProductsBySubCategory(long categoryId, Pageable pageable) {
 		SubCategory subCategory = subCategoryService.getSubCategoryById(categoryId);
-		return productRepository.findAllByCategory(subCategory, pageable).map(ProductDto::new);
+		Page<ProductDto> page = productRepository.findAllByCategory(subCategory, pageable).map(ProductDto::new);
+		return page.map(this::setDiscount);
 	}
 
 	@Override
 	public Page<ProductDto> searchProductsWithCategory(long categoryId, String searchText, Pageable pageable) {
-		return productRepository.searchWithCategory(categoryId, searchText, pageable).map(ProductDto::new);
+		Page<ProductDto> page = productRepository.searchWithCategory(categoryId, searchText, pageable).map(ProductDto::new);
+		return page.map(this::setDiscount);
 	}
 
 	@Override
 	public Page<ProductDto> getProductsByBrand(long brandId, Pageable pageable) {
-		return productRepository.findAllByBrand_Id(brandId, pageable).map(ProductDto::new);
+		Page<ProductDto> page = productRepository.findAllByBrand_Id(brandId, pageable).map(ProductDto::new);
+		return page.map(this::setDiscount);
 	}
 
 	@Override
 	public Page<ProductDto> searchProductsWithBrand(long brandId, String searchText, Pageable pageable) {
-		return productRepository.searchWithBrand(brandId, searchText, pageable).map(ProductDto::new);
+		Page<ProductDto> page = productRepository.searchWithBrand(brandId, searchText, pageable).map(ProductDto::new);
+		return page.map(this::setDiscount);
 	}
 
 	@Override
@@ -104,7 +110,7 @@ public class ProductServiceImpl implements ProductService {
 		}
 
 		product.setPictures(newPictures);
-		return new ProductDto(productRepository.save(product));
+		return setDiscount(new ProductDto(productRepository.save(product)));
 	}
 
 	@Override
@@ -113,5 +119,15 @@ public class ProductServiceImpl implements ProductService {
 		product.setStock(product.getStock() + stock);
 		productRepository.save(product);
 		return product.getStock();
+	}
+
+	private ProductDto setDiscount(ProductDto productDto) {
+		Discount discount = discountService.getDiscount(productDto);
+		if (discount != null) {
+			productDto.setDiscount(discount.getValue());
+			productDto.setDiscountedPrice((1 - discount.getValue() / 100) * productDto.getPrice());
+		}
+
+		return productDto;
 	}
 }

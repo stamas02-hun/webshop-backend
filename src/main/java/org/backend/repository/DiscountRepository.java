@@ -1,6 +1,7 @@
 package org.backend.repository;
 
 import org.backend.model.Discount;
+import org.backend.model.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -28,4 +29,22 @@ public interface DiscountRepository extends JpaRepository<Discount, Long> {
 		WHERE discount.endTime <= :now
 	""")
 	void deactivateExpiredDiscounts(@Param("now") LocalDateTime now);
+
+	@Query("""
+		SELECT discount
+		FROM Discount discount
+		WHERE discount.active = TRUE
+		AND discount.appliesTo = org.backend.model.EAppliesTo.PRODUCT
+		AND discount.target = :productId
+	""")
+	Discount getDiscountForProduct(@Param("productId") long productId);
+
+	@Query("""
+		SELECT discount
+		FROM Discount discount
+		WHERE discount.active = TRUE
+		AND discount.appliesTo = org.backend.model.EAppliesTo.CATEGORY
+		AND discount.target = :categoryId
+	""")
+	Discount getDiscountForCategory(@Param("categoryId") long categoryId);
 }
