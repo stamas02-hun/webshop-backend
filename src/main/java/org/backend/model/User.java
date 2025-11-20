@@ -49,6 +49,14 @@ public class User {
 	)
 	private Set<Role> roles = new HashSet<>();
 
+	@OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
+	@JoinTable(
+			name = "users_addresses",
+			joinColumns = {@JoinColumn(name = "USER_ID", referencedColumnName = "ID")},
+			inverseJoinColumns = {@JoinColumn(name = "ADDRESS_ID", referencedColumnName = "ID")}
+	)
+	private Set<Address> addresses = new HashSet<>();
+
 	public User(String username, String password, String email) {
 		this.username = username;
 		this.password = password;

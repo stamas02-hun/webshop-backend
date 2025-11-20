@@ -7,6 +7,7 @@ import org.backend.exception.UserNotFoundException;
 import org.backend.model.ERole;
 import org.backend.model.Role;
 import org.backend.model.User;
+import org.backend.payload.request.PasswordEditRequest;
 import org.backend.payload.request.RegisterRequest;
 import org.backend.payload.response.Response;
 import org.backend.repository.UserRepository;
@@ -14,6 +15,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.config.PageableHandlerMethodArgumentResolverCustomizer;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -27,6 +31,7 @@ public class UserServiceImpl implements UserService {
 	private final UserRepository userRepository;
 	private final RoleService roleService;
 	private final PasswordEncoder passwordEncoder;
+	private final AuthenticationManager authenticationManager;
 	private final PageableHandlerMethodArgumentResolverCustomizer pageableCustomizer;
 
 	@Override
@@ -38,6 +43,22 @@ public class UserServiceImpl implements UserService {
 		user.setRoles(roles);
 		userRepository.save(user);
 		return new Response(HttpStatus.OK, "User registered successfully: " + user.getUsername());
+	}
+
+	@Override
+	public Response editPassword(PasswordEditRequest passwordEditRequest) {
+		User user = userRepository.findById(passwordEditRequest.getUserId()).orElse(null);
+		if (user == null) return new Response(HttpStatus.BAD_REQUEST, "User not found");
+
+		try {
+			authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(user.getUsername(), passwordEditRequest.getOldPassword()));
+			user.setPassword(passwordEncoder.encode(passwordEditRequest.getNewPassword()));
+			userRepository.save(user);
+			return new Response(HttpStatus.OK, "Password changed successfully");
+		}
+		catch (AuthenticationException e) {
+			return new Response(HttpStatus.UNAUTHORIZED, "Invalid password");
+		}
 	}
 
 	@Override

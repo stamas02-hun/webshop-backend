@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.backend.model.ERole;
 import org.backend.payload.request.LoginRequest;
+import org.backend.payload.request.PasswordEditRequest;
 import org.backend.payload.request.RegisterRequest;
 import org.backend.payload.response.Response;
 import org.backend.payload.response.JwtResponse;
@@ -73,6 +74,12 @@ public class AuthController {
 	@PostMapping("/register")
 	public ResponseEntity<String> register(@Valid @RequestBody RegisterRequest registerRequest) {
 		Response response = userService.registerUser(registerRequest);
+		return ResponseEntity.status(response.getStatus()).body(response.getMessage());
+	}
+
+	@PostMapping("/edit-password")
+	public ResponseEntity<String> editPassword(@RequestBody PasswordEditRequest  passwordEditRequest) {
+		Response response = userService.editPassword(passwordEditRequest);
 		return ResponseEntity.status(response.getStatus()).body(response.getMessage());
 	}
 
