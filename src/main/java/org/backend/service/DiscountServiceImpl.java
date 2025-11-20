@@ -8,7 +8,11 @@ import org.backend.payload.response.ProductDto;
 import org.backend.repository.DiscountRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -48,5 +52,21 @@ public class DiscountServiceImpl implements DiscountService {
 		Discount discount = discountRepository.findById(discountId).orElseThrow();
 		discount.setActive(false);
 		return discountRepository.save(discount);
+	}
+
+	@Override
+	@Scheduled(fixedDelay = 60000)
+	public void validateDiscounts() {
+		List<Discount> discounts = discountRepository.findAll();
+
+		discounts.forEach(discount -> {
+			if (discount.isActive() && LocalDateTime.now().isAfter(discount.getEndTime())) {
+				discount.setActive(false);
+				discountRepository.save(discount);
+			} else if (!discount.isActive() && LocalDateTime.now().isAfter(discount.getStartTime()) && LocalDateTime.now().isBefore(discount.getEndTime())) {
+				discount.setActive(true);
+				discountRepository.save(discount);
+			}
+		});
 	}
 }

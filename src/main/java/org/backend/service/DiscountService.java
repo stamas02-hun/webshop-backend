@@ -14,4 +14,6 @@ public interface DiscountService {
 	Discount disableDiscount(long discountId);
 
 	Discount getDiscount(ProductDto product);
+
+	void validateDiscounts();
 }
