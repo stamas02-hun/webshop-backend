@@ -132,6 +132,11 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
+	public User updateUser(User user) {
+		return userRepository.save(user);
+	}
+
+	@Override
 	public Page<User> searchByUsernamePaginated(String username, Pageable pageable) {
 		return userRepository.findByUsernameContainingIgnoreCase(username, pageable);
 	}

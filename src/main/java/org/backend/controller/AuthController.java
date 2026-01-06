@@ -5,13 +5,17 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.backend.model.Address;
 import org.backend.model.ERole;
+import org.backend.model.User;
 import org.backend.payload.request.LoginRequest;
 import org.backend.payload.request.PasswordEditRequest;
 import org.backend.payload.request.RegisterRequest;
+import org.backend.payload.request.UserAddressRequest;
 import org.backend.payload.response.Response;
 import org.backend.payload.response.JwtResponse;
 import org.backend.security.jwt.JwtUtils;
+import org.backend.service.AddressService;
 import org.backend.service.UserDetailServiceImpl;
 import org.backend.service.UserDetailsImpl;
 import org.backend.service.UserService;
@@ -24,6 +28,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/auth")
@@ -34,6 +39,7 @@ public class AuthController {
 	private final UserService userService;
 	private final JwtUtils jwtUtils;
 	private final UserDetailServiceImpl userDetailServiceImpl;
+	private final AddressService addressService;
 
 	@Value("${webshop.app.jwtRefreshExpMs}")
 	private int cookieMaxAge;
@@ -81,6 +87,21 @@ public class AuthController {
 	public ResponseEntity<String> editPassword(@RequestBody PasswordEditRequest  passwordEditRequest) {
 		Response response = userService.editPassword(passwordEditRequest);
 		return ResponseEntity.status(response.getStatus()).body(response.getMessage());
+	}
+
+	@GetMapping("/get-addresses")
+	public ResponseEntity<Set<Address>> getSavedAddresses(@RequestParam long id) {
+		return ResponseEntity.ok(addressService.getUserAddresses(id));
+	}
+
+	@PostMapping("/new-address")
+	public ResponseEntity<Set<Address>> addNewAddress(@RequestBody UserAddressRequest  userAddressRequest) {
+		return ResponseEntity.ok(addressService.saveUserAddress(userAddressRequest));
+	}
+
+	@DeleteMapping("/delete-address")
+	public ResponseEntity<Set<Address>> deleteUserAddress(@RequestParam long userId, @RequestParam long addressId) {
+		return ResponseEntity.ok(addressService.deleteUserAddress(userId, addressId));
 	}
 
 	@PostMapping("/grant-role")

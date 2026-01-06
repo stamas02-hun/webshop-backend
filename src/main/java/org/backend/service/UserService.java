@@ -25,6 +25,8 @@ public interface UserService {
 
 	public User getUser(long userId);
 
+	public User updateUser(User user);
+
 	public Page<User> getAllUsersPaginated(Pageable pageable);
 
 	public Page<User> searchByUsernamePaginated(String username, Pageable pageable);
