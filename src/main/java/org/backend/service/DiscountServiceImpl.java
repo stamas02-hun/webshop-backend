@@ -12,6 +12,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -40,11 +41,7 @@ public class DiscountServiceImpl implements DiscountService {
 
 	@Override
 	public Discount getDiscount(ProductDto product) {
-		Discount discount = discountRepository.getDiscountForProduct(product.getId());
-		if (discount == null) {
-			discount = discountRepository.getDiscountForCategory(product.getCategory().getId());
-		}
-		return discount;
+		return discountRepository.getDiscounts(product.getId(), product.getCategory().getId()).stream().findFirst().orElse(null);
 	}
 
 	@Override

@@ -19,7 +19,7 @@ public interface DiscountRepository extends JpaRepository<Discount, Long> {
 		WHERE discount.active = TRUE
 		AND discount.startTime <= :now
 		AND discount.endTime > :now
-\t""")
+	""")
 	List<Discount> findActiveDiscounts(@Param("now") LocalDateTime now);
 
 	@Modifying
@@ -34,17 +34,12 @@ public interface DiscountRepository extends JpaRepository<Discount, Long> {
 		SELECT discount
 		FROM Discount discount
 		WHERE discount.active = TRUE
-		AND discount.appliesTo = org.backend.model.EAppliesTo.PRODUCT
-		AND discount.target = :productId
+		AND (
+			(discount.appliesTo = org.backend.model.EAppliesTo.PRODUCT AND discount.target = :productId)
+			OR
+			(discount.appliesTo = org.backend.model.EAppliesTo.CATEGORY AND discount.target = :categoryId)
+		)
+		ORDER BY discount.value DESC
 	""")
-	Discount getDiscountForProduct(@Param("productId") long productId);
-
-	@Query("""
-		SELECT discount
-		FROM Discount discount
-		WHERE discount.active = TRUE
-		AND discount.appliesTo = org.backend.model.EAppliesTo.CATEGORY
-		AND discount.target = :categoryId
-	""")
-	Discount getDiscountForCategory(@Param("categoryId") long categoryId);
+	List<Discount> getDiscounts(@Param("productId") long productId, @Param("categoryId") long categoryId);
 }
