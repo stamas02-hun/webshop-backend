@@ -9,21 +9,26 @@ import org.backend.model.SubCategory;
 
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Getter
 @Setter
 public class ProductDto {
 	private long id;
 
-	private SubCategory category;
+	private Long categoryId;
 
-	private Brand brand;
+	private String categoryName;
+
+	private Long brandId;
+
+	private String brandName;
 
 	private String name;
 
 	private String description;
 
-	private Set<Picture> pictures;
+	private Set<String> picturePaths;
 
 	private int price;
 
@@ -35,12 +40,22 @@ public class ProductDto {
 
 	public ProductDto(Product product) {
 		this.id = product.getId();
-		this.category = product.getCategory();
-		this.brand = product.getBrand();
+
+		if (product.getCategory() != null) {
+			this.categoryId = product.getCategory().getId();
+			this.categoryName = product.getCategory().getName();
+		}
+
+		if (product.getBrand() != null) {
+			this.brandId = product.getBrand().getId();
+			this.brandName = product.getBrand().getName();
+		}
+
 		this.name = product.getName();
 		this.description = product.getDescription();
-		this.pictures = product.getPictures();
+		this.picturePaths = product.getPictures().stream().map(Picture::getPath).collect(Collectors.toSet());
 		this.price = product.getPrice();
 		this.stock = product.getStock();
+
 	}
 }

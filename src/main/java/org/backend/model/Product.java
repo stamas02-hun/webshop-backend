@@ -10,6 +10,14 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
+@NamedEntityGraph(
+		name = "Product.withBrandAndSubcategoryAndPictures",
+		attributeNodes = {
+				@NamedAttributeNode("brand"),
+				@NamedAttributeNode("category"),
+				@NamedAttributeNode("pictures")
+		}
+)
 @Table(name = "products")
 @Getter
 @Setter
@@ -20,11 +28,11 @@ public class Product {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private long id;
 
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "CATEGORY_ID")
 	private SubCategory category;
 
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "BRAND_ID")
 	private Brand brand;
 
@@ -32,7 +40,7 @@ public class Product {
 
 	private String description;
 
-	@ManyToMany(fetch = FetchType.EAGER)
+	@ManyToMany(fetch = FetchType.LAZY)
 	@JoinTable(
 			name = "products_pictures",
 			joinColumns = {@JoinColumn(name = "PRODUCT_ID", referencedColumnName = "ID", nullable = false)},

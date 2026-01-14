@@ -5,12 +5,17 @@ import org.backend.model.Product;
 import org.backend.model.SubCategory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
+	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
+	public Page<Product> findAll(Pageable pageable);
+
+	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
 	@Query("""
 		SELECT product
 		FROM Product product
@@ -19,8 +24,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 	""")
 	public Page<Product> searchByBrandAndOrName(String search, Pageable pageable);
 
+	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
 	public Page<Product> findAllByCategory(SubCategory category, Pageable pageable);
 
+	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
 	@Query("""
 		SELECT product
 		FROM Product product
@@ -29,8 +36,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 	""")
 	public Page<Product> searchWithCategory(long categoryId, String search, Pageable pageable);
 
+	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
 	public Page<Product> findAllByBrand_Id(Long brandId, Pageable pageable);
 
+	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
 	@Query("""
 		SELECT product
 		FROM Product product

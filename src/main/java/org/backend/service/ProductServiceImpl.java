@@ -10,6 +10,7 @@ import org.backend.repository.ProductRepository;
 import org.backend.service.dto.ProductDiscountContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -130,7 +131,7 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	private Page<ProductDto> setDiscount(Page<ProductDto> page) {
-		List<ProductDiscountContext> products = page.getContent().stream().map(product -> new ProductDiscountContext(product.getId(), product.getCategory().getId())).toList();
+		List<ProductDiscountContext> products = page.getContent().stream().map(product -> new ProductDiscountContext(product.getId(), product.getCategoryId())).toList();
 		Map<Long, Discount> discounts = discountService.getDiscountsForProducts(products);
 
 		for (ProductDto dto : page.getContent()) {
