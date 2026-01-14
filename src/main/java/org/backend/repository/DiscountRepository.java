@@ -1,7 +1,6 @@
 package org.backend.repository;
 
 import org.backend.model.Discount;
-import org.backend.model.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -10,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @Repository
 public interface DiscountRepository extends JpaRepository<Discount, Long> {
@@ -42,4 +42,17 @@ public interface DiscountRepository extends JpaRepository<Discount, Long> {
 		ORDER BY discount.value DESC
 	""")
 	List<Discount> getDiscounts(@Param("productId") long productId, @Param("categoryId") long categoryId);
+
+	@Query("""
+		SELECT discount
+		FROM Discount discount
+		WHERE discount.active = TRUE 
+		AND (
+			(discount.appliesTo = org.backend.model.EAppliesTo.PRODUCT AND discount.target IN :productIds)
+			OR
+			(discount.appliesTo = org.backend.model.EAppliesTo.CATEGORY AND discount.target IN :categoryIds)
+		)
+		ORDER BY discount.value DESC
+	""")
+	List<Discount> getDiscountsForProducts(@Param("productIds") Set<Long> productIds, @Param("categoryIds") Set<Long> categoryIds);
 }

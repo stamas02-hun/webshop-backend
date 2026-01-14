@@ -19,8 +19,8 @@ public class CartServiceImpl implements CartService {
 
     private final CartRepository cartRepository;
     private final CartItemRepository cartItemRepository;
-    private final ProductRepository productRepository;
-    private final UserRepository userRepository;
+    private final ProductRepository productRepository; //ProductService!!!!
+    private final UserRepository userRepository; //UserService!!!!
 
     @Override
     public CartDto getUserCart(Long userId) {

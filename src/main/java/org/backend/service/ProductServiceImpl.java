@@ -7,13 +7,12 @@ import org.backend.payload.request.ProductEditRequest;
 import org.backend.payload.request.ProductRequest;
 import org.backend.payload.response.ProductDto;
 import org.backend.repository.ProductRepository;
+import org.backend.service.dto.ProductDiscountContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +26,7 @@ public class ProductServiceImpl implements ProductService {
 	@Override
 	public Page<ProductDto> getAllProducts(Pageable pageable) {
 		Page<ProductDto> page = productRepository.findAll(pageable).map(ProductDto::new);
-		return page.map(this::setDiscount);
+		return setDiscount(page);
 	}
 
 	@Override
@@ -65,33 +64,32 @@ public class ProductServiceImpl implements ProductService {
 	@Override
 	public Page<ProductDto> searchProducts(String searchText, Pageable pageable) {
 		Page<ProductDto> page = productRepository.searchByBrandAndOrName(searchText, pageable).map(ProductDto::new);
-
-		return page.map(this::setDiscount);
+		return setDiscount(page);
 	}
 
 	@Override
 	public Page<ProductDto> getProductsBySubCategory(long categoryId, Pageable pageable) {
 		SubCategory subCategory = subCategoryService.getSubCategoryById(categoryId);
 		Page<ProductDto> page = productRepository.findAllByCategory(subCategory, pageable).map(ProductDto::new);
-		return page.map(this::setDiscount);
+		return setDiscount(page);
 	}
 
 	@Override
 	public Page<ProductDto> searchProductsWithCategory(long categoryId, String searchText, Pageable pageable) {
 		Page<ProductDto> page = productRepository.searchWithCategory(categoryId, searchText, pageable).map(ProductDto::new);
-		return page.map(this::setDiscount);
+		return setDiscount(page);
 	}
 
 	@Override
 	public Page<ProductDto> getProductsByBrand(long brandId, Pageable pageable) {
 		Page<ProductDto> page = productRepository.findAllByBrand_Id(brandId, pageable).map(ProductDto::new);
-		return page.map(this::setDiscount);
+		return setDiscount(page);
 	}
 
 	@Override
 	public Page<ProductDto> searchProductsWithBrand(long brandId, String searchText, Pageable pageable) {
 		Page<ProductDto> page = productRepository.searchWithBrand(brandId, searchText, pageable).map(ProductDto::new);
-		return page.map(this::setDiscount);
+		return setDiscount(page);
 	}
 
 	@Override
@@ -129,5 +127,19 @@ public class ProductServiceImpl implements ProductService {
 		}
 
 		return productDto;
+	}
+
+	private Page<ProductDto> setDiscount(Page<ProductDto> page) {
+		List<ProductDiscountContext> products = page.getContent().stream().map(product -> new ProductDiscountContext(product.getId(), product.getCategory().getId())).toList();
+		Map<Long, Discount> discounts = discountService.getDiscountsForProducts(products);
+
+		for (ProductDto dto : page.getContent()) {
+			Discount discount = discounts.get(dto.getId());
+			if (discount != null) {
+				dto.setDiscount(discount.getValue());
+			}
+		}
+
+		return page;
 	}
 }
