@@ -2,23 +2,22 @@ package org.backend.service;
 
 import org.backend.model.EOrderState;
 import org.backend.model.Order;
-import org.backend.service.dto.OrderedItemRequest;
+import org.backend.payload.request.OrderedItemRequest;
+import org.backend.payload.response.OrderResponse;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface OrderService {
-	Order handleOrder(Long userId, long addressId, List<OrderedItemRequest> items);
+	OrderResponse handleOrder(Long userId, long addressId, List<OrderedItemRequest> items);
 
-	Optional<Order> findById(Long id);
+	OrderResponse handlePayment(long orderId);
 
-	List<Order> getOrdersForUser(long userId);
+	Optional<OrderResponse> findById(Long id);
 
-	void finalizePayment(long orderId);
+	List<OrderResponse> getOrdersForUser(long userId);
 
-	void handlePaymentFailure(long orderId);
-
-	List<Order> getOrdersByState(EOrderState state);
+	List<OrderResponse> getOrdersByState(EOrderState state);
 
 	Optional<Order> getOrderWithItems(Long orderId);
 }
