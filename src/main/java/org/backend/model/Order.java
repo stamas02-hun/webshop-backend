@@ -3,6 +3,7 @@ package org.backend.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
@@ -14,12 +15,15 @@ import java.util.List;
 @Table(name = "orders")
 @Getter
 @Setter
+@NoArgsConstructor
 public class Order {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private long id;
 
-	private long userId;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "user_id")
+	private User user;
 
 	@NotNull
 	private LocalDateTime createdAt = LocalDateTime.now();
@@ -30,8 +34,9 @@ public class Order {
 	@Enumerated(EnumType.STRING)
 	private EOrderState state = EOrderState.AWAITING_PAYMENT;
 
-	@NotNull
-	private long addressId;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "address_id", nullable = false)
+	private Address address;
 
 	@OneToMany(
 			mappedBy = "order",

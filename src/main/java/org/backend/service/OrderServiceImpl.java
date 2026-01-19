@@ -1,14 +1,12 @@
 package org.backend.service;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.backend.model.EOrderState;
-import org.backend.model.Order;
-import org.backend.model.OrderedItem;
-import org.backend.model.Product;
+import org.backend.model.*;
 import org.backend.repository.OrderRepository;
 import org.backend.service.dto.OrderedItemRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -23,35 +21,23 @@ public class OrderServiceImpl implements OrderService {
 	private UserService userService;
 	private ProductService productService;
 	private AddressService addressService;
+	private MockPaymentService  mockPaymentService;
 
 	@Override
 	@Transactional
-	public Order createOrder(Long userId, long addressId, List<OrderedItemRequest> items) {
-		Order order = new Order();
-		order.setUserId(userId);
-		order.setAddressId(addressId);
-		order.setState(EOrderState.AWAITING_PAYMENT);
-		order.setCreatedAt(LocalDateTime.now());
-		BigDecimal totalPrice = new BigDecimal(0);
+	public Order handleOrder(Long userId, long addressId, List<OrderedItemRequest> items) {
+		Order order = createOrder(userId, addressId, items);
 
-		for (OrderedItemRequest item : items) {
-			Product product = productService.getProductById(item.productId());
-			if (product.getStock() < item.quantity()) {
-				throw new RuntimeException("Not enough stock for product: " + product.getName());
-			}
+		Payment payment = mockPaymentService.processPayment(order);
 
-			product.setStock(product.getStock() - item.quantity());
-			productService.updateStock(item.productId(), -item.quantity());
-			OrderedItem orderedItem = new OrderedItem(order, product, item.quantity(), product.getPrice());
-			order.getOrderedItems().add(orderedItem);
-			totalPrice = totalPrice.add(orderedItem.getCurrentPrice().multiply(BigDecimal.valueOf(item.quantity())));
+		if (payment.getStatus().equals(EPaymentStatus.SUCCESSFUL)) {
+			finalizePayment(order.getId());
+		}
+		else {
+			handlePaymentFailure(order.getId());
 		}
 
-		order.setTotalPrice(totalPrice);
-
-		return orderRepository.save(order);
-
-		/* fizetés, ellenőrzés */
+		return order;
 	}
 
 	@Override
@@ -65,13 +51,23 @@ public class OrderServiceImpl implements OrderService {
 	}
 
 	@Override
+	@Transactional(propagation =  Propagation.REQUIRES_NEW)
 	public void finalizePayment(long orderId) {
-
+		Order order = orderRepository.findById(orderId).orElseThrow();
+		order.setState(EOrderState.PAID);
+		orderRepository.save(order);
 	}
 
 	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void handlePaymentFailure(long orderId) {
+		Order order = orderRepository.findById(orderId).orElseThrow();
+		order.setState(EOrderState.CANCELLED);
 
+		for (OrderedItem item : order.getOrderedItems()) {
+			productService.updateStock(item.getProduct().getId(), item.getQuantity());
+		}
+		orderRepository.save(order);
 	}
 
 	@Override
@@ -82,5 +78,31 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	public Optional<Order> getOrderWithItems(Long orderId) {
 		return orderRepository.findByIdWithItems(orderId);
+	}
+
+	@Transactional
+	protected Order createOrder(Long userId, long addressId, List<OrderedItemRequest> items) {
+		Order order = new Order();
+		order.setUser(userService.getUser(userId));
+		order.setAddress(addressService.getAddressById(addressId).orElseThrow());
+		order.setState(EOrderState.AWAITING_PAYMENT);
+		order.setCreatedAt(LocalDateTime.now());
+		BigDecimal totalPrice = new BigDecimal(0);
+
+		for (OrderedItemRequest item : items) {
+			Product product = productService.getProductById(item.productId());
+			if (product.getStock() < item.quantity()) {
+				throw new RuntimeException("Not enough stock for product: " + product.getName());
+			}
+
+			productService.updateStock(item.productId(), -item.quantity());
+			OrderedItem orderedItem = new OrderedItem(order, product, item.quantity(), product.getPrice());
+			order.getOrderedItems().add(orderedItem);
+			totalPrice = totalPrice.add(orderedItem.getCurrentPrice().multiply(BigDecimal.valueOf(item.quantity())));
+		}
+
+		order.setTotalPrice(totalPrice);
+
+		return orderRepository.save(order);
 	}
 }

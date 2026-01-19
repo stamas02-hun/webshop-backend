@@ -7,6 +7,7 @@ import org.backend.payload.request.UserAddressRequest;
 import org.backend.repository.AddressRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -41,5 +42,10 @@ public class AddressServiceImpl implements AddressService {
 		user.getAddresses().remove(address);
 		userService.updateUser(user);
 		return user.getAddresses();
+	}
+
+	@Override
+	public Optional<Address> getAddressById(long id) {
+		return addressRepository.findById(id);
 	}
 }

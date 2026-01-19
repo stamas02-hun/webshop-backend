@@ -2,6 +2,7 @@ package org.backend.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -10,6 +11,7 @@ import java.util.UUID;
 @Entity
 @Getter
 @Setter
+@NoArgsConstructor
 public class Payment {
 	@Id
 	private UUID id = UUID.randomUUID();
@@ -18,9 +20,13 @@ public class Payment {
 	private Order order;
 
 	@Enumerated(EnumType.STRING)
-	private EPaymentStatus status =  EPaymentStatus.PENDING;
+	private EPaymentStatus status = EPaymentStatus.PENDING;
 
 	private String transactionId;
 
-	private LocalDateTime createdAt =  LocalDateTime.now();
+	private LocalDateTime createdAt = LocalDateTime.now();
+
+	public Payment(Order order) {
+		this.order = order;
+	}
 }
