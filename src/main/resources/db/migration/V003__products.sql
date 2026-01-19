@@ -42,7 +42,7 @@ CREATE TABLE products
     brand_id SERIAL NOT NULL,
     name VARCHAR(255) NOT NULL,
     description TEXT,
-    price INT NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
     discount INT NOT NULL,
     CONSTRAINT fk_product_category FOREIGN KEY (category_id) REFERENCES subcategories(id),
     CONSTRAINT fk_product_brand FOREIGN KEY (brand_id) REFERENCES brands(id)

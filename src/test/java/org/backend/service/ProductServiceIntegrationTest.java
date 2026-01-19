@@ -18,6 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 import static org.aspectj.runtime.internal.Conversions.intValue;
@@ -139,7 +140,7 @@ public class ProductServiceIntegrationTest {
 		editRequest.setId(productRepository.findAll().getFirst().getId());
 		editRequest.setName("new name");
 		editRequest.setDescription("new description");
-		editRequest.setPrice(10);
+		editRequest.setPrice(BigDecimal.TEN);
 
 		mockMvc.perform(post("/shop/edit-product").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(editRequest)))
 				.andExpect(status().isOk())
@@ -335,7 +336,7 @@ public class ProductServiceIntegrationTest {
 		ProductRequest request = new ProductRequest();
 		request.setName("testprod");
 		request.setDescription("test description");
-		request.setPrice(1660);
+		request.setPrice(BigDecimal.valueOf(1660));
 		request.setBrandId(brandId);
 		request.setCategoryId(categoryId);
 		request.setSubCategoryId(subCategoryId);
@@ -368,7 +369,7 @@ public class ProductServiceIntegrationTest {
 		Product product = new Product();
 		product.setName("Test Product");
 		product.setDescription("test description");
-		product.setPrice(1660);
+		product.setPrice(BigDecimal.valueOf(1660));
 		product.setBrand(brand);
 		product.setCategory(subCategory);
 		product.setStock(10);
@@ -378,7 +379,7 @@ public class ProductServiceIntegrationTest {
 		product = new Product();
 		product.setName("Test Product 2");
 		product.setDescription("test description");
-		product.setPrice(1660);
+		product.setPrice(BigDecimal.valueOf(1660));
 		product.setBrand(brand);
 		product.setCategory(subCategory);
 		product.setStock(10);
@@ -388,7 +389,7 @@ public class ProductServiceIntegrationTest {
 		product = new Product();
 		product.setName("Test Product 3");
 		product.setDescription("test description");
-		product.setPrice(1660);
+		product.setPrice(BigDecimal.valueOf(1660));
 		product.setBrand(secondBrand);
 		product.setCategory(subCategory);
 		product.setStock(10);
@@ -398,7 +399,7 @@ public class ProductServiceIntegrationTest {
 		product = new Product();
 		product.setName("Test Product 4");
 		product.setDescription("test description");
-		product.setPrice(1660);
+		product.setPrice(BigDecimal.valueOf(1660));
 		product.setBrand(secondBrand);
 		product.setCategory(secondSubCategory);
 		product.setStock(10);

@@ -33,7 +33,7 @@ public class ShopController {
 
 	@GetMapping("/product")
 	public ResponseEntity<ProductDto> getProductById(@RequestParam long id) {
-		return ResponseEntity.ok(productService.getProductById(id));
+		return ResponseEntity.ok(productService.getProductDtoById(id));
 	}
 
 	@GetMapping("/get-categories")

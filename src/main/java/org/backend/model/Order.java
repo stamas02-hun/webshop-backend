@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,5 +40,5 @@ public class Order {
 	)
 	private List<OrderedItem> orderedItems = new ArrayList<>();
 
-	private double total_price;
+	private BigDecimal totalPrice;
 }

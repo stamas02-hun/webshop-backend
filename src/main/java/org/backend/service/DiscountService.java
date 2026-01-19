@@ -17,7 +17,7 @@ public interface DiscountService {
 
 	Discount disableDiscount(long discountId);
 
-	Discount getDiscount(ProductDto product);
+	Discount getDiscount(long productId, long subCategoryId);
 
 	Map<Long, Discount> getDiscountsForProducts(List<ProductDiscountContext> products);
 

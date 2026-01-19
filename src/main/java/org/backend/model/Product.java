@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -49,7 +50,7 @@ public class Product {
 	@OrderBy("id ASC")
 	private Set<Picture> pictures = new HashSet<>();
 
-	private int price;
+	private BigDecimal price;
 
 	//private int discount = 0;
 

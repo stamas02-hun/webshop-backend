@@ -41,8 +41,8 @@ public class DiscountServiceImpl implements DiscountService {
 	}
 
 	@Override
-	public Discount getDiscount(ProductDto product) {
-		return discountRepository.getDiscounts(product.getId(), product.getCategoryId()).stream().findFirst().orElse(null);
+	public Discount getDiscount(long productId, long subCategoryId) {
+		return discountRepository.getDiscounts(productId, subCategoryId).stream().findFirst().orElse(null);
 	}
 
 	@Override

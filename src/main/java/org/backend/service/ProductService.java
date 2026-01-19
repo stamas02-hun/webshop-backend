@@ -1,5 +1,6 @@
 package org.backend.service;
 
+import org.backend.model.Product;
 import org.backend.payload.request.ProductEditRequest;
 import org.backend.payload.request.ProductRequest;
 import org.backend.payload.response.ProductDto;
@@ -11,7 +12,9 @@ import java.util.List;
 public interface ProductService {
 	Page<ProductDto> getAllProducts(Pageable pageable);
 
-	ProductDto getProductById(long id);
+	Product getProductById(Long id);
+
+	ProductDto getProductDtoById(long id);
 
 	ProductDto newProduct(ProductRequest productRequest);
 

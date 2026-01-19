@@ -7,6 +7,7 @@ import org.backend.model.Picture;
 import org.backend.model.Product;
 import org.backend.model.SubCategory;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -30,11 +31,11 @@ public class ProductDto {
 
 	private Set<String> picturePaths;
 
-	private int price;
+	private BigDecimal price;
 
 	private Double discount = null;
 
-	private Double discountedPrice = null;
+	private BigDecimal discountedPrice = null;
 
 	private int stock;
 

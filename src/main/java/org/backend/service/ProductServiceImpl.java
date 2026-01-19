@@ -10,9 +10,9 @@ import org.backend.repository.ProductRepository;
 import org.backend.service.dto.ProductDiscountContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 @Service
@@ -31,7 +31,17 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	@Override
-	public ProductDto getProductById(long id) {
+	public Product getProductById(Long id) {
+		Product product = productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException("Product with id: " + id + " not found in DB"));
+		Discount discount = discountService.getDiscount(product.getId(), product.getCategory().getId());
+		if (discount != null) {
+			product.setPrice(product.getPrice().multiply(BigDecimal.valueOf(discount.getValue())));
+		}
+		return product;
+	}
+
+	@Override
+	public ProductDto getProductDtoById(long id) {
 		ProductDto productDto = new ProductDto(productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException("Product (ID=" + id + ") not found")));
 		return setDiscount(productDto);
 	}
@@ -121,10 +131,10 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	private ProductDto setDiscount(ProductDto productDto) {
-		Discount discount = discountService.getDiscount(productDto);
+		Discount discount = discountService.getDiscount(productDto.getId(), productDto.getCategoryId());
 		if (discount != null) {
-			productDto.setDiscount(discount.getValue());
-			productDto.setDiscountedPrice((1 - discount.getValue() / 100) * productDto.getPrice());
+			productDto.setDiscount(discount.getValue() * 100);
+			productDto.setDiscountedPrice(productDto.getPrice().multiply(BigDecimal.valueOf(discount.getValue())));
 		}
 
 		return productDto;
