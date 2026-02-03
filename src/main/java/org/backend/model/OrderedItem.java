@@ -34,6 +34,7 @@ public class OrderedItem {
 	private BigDecimal currentPrice;
 
 	public OrderedItem(Order order, Product product, short quantity, BigDecimal currentPrice) {
+		this.id = new OrderedItemId();
 		this.order = order;
 		this.product = product;
 		this.quantity = quantity;

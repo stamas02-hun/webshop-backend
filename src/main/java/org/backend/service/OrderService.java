@@ -3,13 +3,14 @@ package org.backend.service;
 import org.backend.model.EOrderState;
 import org.backend.model.Order;
 import org.backend.payload.request.OrderedItemRequest;
+import org.backend.payload.response.CheckoutResponse;
 import org.backend.payload.response.OrderResponse;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface OrderService {
-	OrderResponse handleOrder(Long userId, long addressId, List<OrderedItemRequest> items);
+	CheckoutResponse handleOrder(Long userId, long addressId, List<OrderedItemRequest> items);
 
 	OrderResponse handlePayment(long orderId);
 

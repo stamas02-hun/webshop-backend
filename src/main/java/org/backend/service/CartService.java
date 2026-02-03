@@ -11,4 +11,6 @@ public interface CartService {
     public CartDto updateProductQuantity(Long userId, Long productId, int quantity);
 
     public CartDto removeProductFromCart(Long userId, Long productId);
+
+	public CartDto clearCart(Long userId);
 }

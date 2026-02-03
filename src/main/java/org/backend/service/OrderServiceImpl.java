@@ -2,6 +2,7 @@ package org.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.backend.model.*;
+import org.backend.payload.response.CheckoutResponse;
 import org.backend.payload.response.OrderResponse;
 import org.backend.payload.response.OrderedItemResponse;
 import org.backend.repository.OrderRepository;
@@ -17,38 +18,53 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class OrderServiceImpl implements OrderService {
-
-	private OrderRepository orderRepository;
-	private UserService userService;
-	private ProductService productService;
-	private AddressService addressService;
-	private MockPaymentService  mockPaymentService;
+	private final OrderRepository orderRepository;
+	private final UserService userService;
+	private final ProductService productService;
+	private final AddressService addressService;
+	private final DiscountService discountService;
+	private final MockPaymentService  mockPaymentService;
+	private final CartService cartService;
 
 	@Override
 	@Transactional
-	public OrderResponse handleOrder(Long userId, long addressId, List<OrderedItemRequest> items) {
+	public CheckoutResponse handleOrder(Long userId, long addressId, List<OrderedItemRequest> items) {
 		Order order = new Order();
 		order.setUser(userService.getUser(userId));
 		order.setAddress(addressService.getAddressById(addressId).orElseThrow());
-		order.setState(EOrderState.AWAITING_PAYMENT);
 		order.setCreatedAt(LocalDateTime.now());
-		BigDecimal totalPrice = new BigDecimal(0);
+
+		BigDecimal totalPrice = BigDecimal.ZERO;
 
 		for (OrderedItemRequest item : items) {
 			Product product = productService.getProductById(item.productId());
+
 			if (product.getStock() < item.quantity()) {
 				throw new RuntimeException("Not enough stock for product: " + product.getName());
 			}
 
 			productService.updateStock(item.productId(), -item.quantity());
-			OrderedItem orderedItem = new OrderedItem(order, product, item.quantity(), product.getPrice());
+
+			Discount discount = discountService.getDiscount(product.getId(), product.getCategory().getId());
+			BigDecimal currentPrice = product.getPrice();
+			if (discount != null) {
+				BigDecimal multiplier = BigDecimal.ONE.subtract(
+					BigDecimal.valueOf(discount.getValue()).divide(BigDecimal.valueOf(100))
+				);
+				currentPrice = currentPrice.multiply(multiplier);
+			}
+
+			OrderedItem orderedItem = new OrderedItem(order, product, item.quantity(), currentPrice);
 			order.getOrderedItems().add(orderedItem);
-			totalPrice = totalPrice.add(orderedItem.getCurrentPrice().multiply(BigDecimal.valueOf(item.quantity())));
+
+			totalPrice = totalPrice.add(currentPrice.multiply(BigDecimal.valueOf(item.quantity())));
 		}
 
 		order.setTotalPrice(totalPrice);
 
-		return OrderToOrderResponse(orderRepository.save(order));
+		Order savedOrder = orderRepository.save(order);
+
+		return new CheckoutResponse(OrderToOrderResponse(savedOrder), cartService.clearCart(userId));
 	}
 
 	@Override

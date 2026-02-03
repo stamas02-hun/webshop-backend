@@ -3,6 +3,7 @@ package org.backend.controller;
 import lombok.RequiredArgsConstructor;
 import org.backend.model.EOrderState;
 import org.backend.payload.request.OrderRequest;
+import org.backend.payload.response.CheckoutResponse;
 import org.backend.payload.response.OrderResponse;
 import org.backend.service.OrderService;
 import org.springframework.http.HttpStatus;
@@ -20,7 +21,7 @@ public class OrderController {
 	private final OrderService orderService;
 
 	@PostMapping("/new")
-	public ResponseEntity<OrderResponse> postNewOrder(@RequestBody OrderRequest orderRequest) {
+	public ResponseEntity<CheckoutResponse> postNewOrder(@RequestBody OrderRequest orderRequest) {
 		return new ResponseEntity<>(orderService.handleOrder(orderRequest.userId(), orderRequest.addressId(), orderRequest.orderedItems()), HttpStatus.CREATED);
 	}
 

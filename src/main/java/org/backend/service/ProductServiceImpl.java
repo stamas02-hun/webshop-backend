@@ -33,10 +33,10 @@ public class ProductServiceImpl implements ProductService {
 	@Override
 	public Product getProductById(Long id) {
 		Product product = productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException("Product with id: " + id + " not found in DB"));
-		Discount discount = discountService.getDiscount(product.getId(), product.getCategory().getId());
+		/*Discount discount = discountService.getDiscount(product.getId(), product.getCategory().getId());
 		if (discount != null) {
 			product.setPrice(product.getPrice().multiply(BigDecimal.valueOf(discount.getValue())));
-		}
+		}*/
 		return product;
 	}
 
@@ -133,8 +133,10 @@ public class ProductServiceImpl implements ProductService {
 	private ProductDto setDiscount(ProductDto productDto) {
 		Discount discount = discountService.getDiscount(productDto.getId(), productDto.getCategoryId());
 		if (discount != null) {
-			productDto.setDiscount(discount.getValue() * 100);
-			productDto.setDiscountedPrice(productDto.getPrice().multiply(BigDecimal.valueOf(discount.getValue())));
+			/*productDto.setDiscount(discount.getValue() * 100);
+			productDto.setDiscountedPrice(productDto.getPrice().multiply(BigDecimal.valueOf(discount.getValue())));*/
+			productDto.setDiscount(discount.getValue());
+			productDto.setDiscountedPrice(productDto.getPrice().multiply(BigDecimal.valueOf((100 - productDto.getDiscount()) / 100)));
 		}
 
 		return productDto;

@@ -12,8 +12,8 @@ import java.util.Objects;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OrderedItemId implements Serializable {
-	private long orderId;
-	private long productId;
+	private Long orderId;
+	private Long productId;
 
 	@Override
 	public boolean equals(Object o) {

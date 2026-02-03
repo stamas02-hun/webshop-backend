@@ -36,6 +36,9 @@ logging:
       hibernate:
         sql: DEBUG
         type: TRACE
+        event:
+          internal:
+            DefaultFlushEntityEventListener: TRACE
 
 webshop:
   app:

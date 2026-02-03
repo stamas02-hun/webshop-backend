@@ -32,4 +32,9 @@ public class CartController {
     public CartDto removeProductFromCart(@RequestParam Long userId, @RequestParam Long productId) {
         return cartService.removeProductFromCart(userId, productId);
     }
+
+	@DeleteMapping("/clear")
+	public CartDto clearCart(@RequestParam Long userId) {
+		return cartService.clearCart(userId);
+	}
 }
