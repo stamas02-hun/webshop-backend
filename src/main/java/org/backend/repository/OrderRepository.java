@@ -13,7 +13,16 @@ import java.util.Optional;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
+
 	List<Order> findAllByUserIdOrderByCreatedAtDesc(long userId);
+
+	@Query("""
+		SELECT order FROM Order order
+		LEFT JOIN FETCH order.orderedItems
+		WHERE order.user.id = :userId
+		ORDER BY order.createdAt DESC
+	""")
+	List<Order> findUserOrders(@Param("userId") long userId);
 
 	@Query("""
 		SELECT order FROM Order order

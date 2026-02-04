@@ -32,8 +32,9 @@ public class OrderController {
 	}
 
 	@GetMapping("/my-orders")
-	public ResponseEntity<List<OrderResponse>> getMyOrders(@RequestBody long userId) {
-		return ResponseEntity.ok().body(null);
+	public ResponseEntity<List<OrderResponse>> getMyOrders(@RequestParam(required = true, name = "u") long userId) {
+		List<OrderResponse> orders = orderService.getOrdersForUser(userId);
+		return ResponseEntity.ok(orders);
 	}
 
 	//@GetMapping("/view-order")

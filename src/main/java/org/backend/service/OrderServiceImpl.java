@@ -64,7 +64,7 @@ public class OrderServiceImpl implements OrderService {
 
 		Order savedOrder = orderRepository.save(order);
 
-		return new CheckoutResponse(OrderToOrderResponse(savedOrder), cartService.clearCart(userId));
+		return new CheckoutResponse(orderToOrderResponse(savedOrder), cartService.clearCart(userId));
 	}
 
 	@Override
@@ -84,23 +84,23 @@ public class OrderServiceImpl implements OrderService {
 			}
 		}
 
-		return OrderToOrderResponse(orderRepository.save(order));
+		return orderToOrderResponse(orderRepository.save(order));
 	}
 
 	@Override
 	public Optional<OrderResponse> findById(Long id) {
 		Optional<Order> order = orderRepository.findById(id);
-		return order.map(this::OrderToOrderResponse);
+		return order.map(this::orderToOrderResponse);
 	}
 
 	@Override
 	public List<OrderResponse> getOrdersForUser(long userId) {
-		return orderRepository.findAllByUserIdOrderByCreatedAtDesc(userId).stream().map(this::OrderToOrderResponse).toList();
+		return orderRepository.findUserOrders(userId).stream().map(this::orderToOrderResponse).toList();
 	}
 
 	@Override
 	public List<OrderResponse> getOrdersByState(EOrderState state) {
-		return orderRepository.findAllByStateOrderByCreatedAtDesc(state).stream().map(this::OrderToOrderResponse).toList();
+		return orderRepository.findAllByStateOrderByCreatedAtDesc(state).stream().map(this::orderToOrderResponse).toList();
 	}
 
 	@Override
@@ -108,7 +108,7 @@ public class OrderServiceImpl implements OrderService {
 		return orderRepository.findByIdWithItems(orderId);
 	}
 
-	private OrderResponse OrderToOrderResponse(Order order) {
+	private OrderResponse orderToOrderResponse(Order order) {
 		List<OrderedItemResponse> items = order.getOrderedItems().stream().map(i -> new OrderedItemResponse(i.getProduct().getId(), i.getQuantity(), i.getCurrentPrice().multiply(BigDecimal.valueOf(i.getQuantity())))).toList();
 		return new OrderResponse(order.getId(), order.getTotalPrice(), order.getState(), items);
 	}
