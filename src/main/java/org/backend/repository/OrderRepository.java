@@ -34,8 +34,11 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 	List<Order> findAllByStateOrderByCreatedAtDesc(EOrderState state);
 
 	@Query("""
-		Select order FROM Order order
-		WHERE order.state = 'AWAITING_PAYMENT' AND order.createdAt <= :created
+		SELECT order FROM Order order
+		LEFT JOIN FETCH order.orderedItems orderedItems
+		LEFT JOIN FETCH orderedItems.product
+		WHERE order.state = 'AWAITING_PAYMENT'
+		AND order.createdAt < :expirationDateTime
 	""")
-	List<Order> findExpiredAwaitingPaymentOrders(@Param("created") LocalDateTime created);
+	List<Order> findExpiredOrders(@Param("expirationDateTime") LocalDateTime expirationDateTime);
 }

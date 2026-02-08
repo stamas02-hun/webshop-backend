@@ -2,9 +2,15 @@ package org.backend.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.backend.payload.response.RegisterResponse;
 import org.backend.payload.response.Response;
+import org.hibernate.exception.ConstraintViolationException;
 import org.postgresql.util.PSQLException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -42,11 +48,10 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(ProductNotFoundException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
-	private Response handleProductNotFoundException(ProductNotFoundException e, HttpServletRequest request) {
-		Response response = new Response(HttpStatus.BAD_REQUEST, e.getMessage());
+	private ResponseEntity<String> handleProductNotFoundException(ProductNotFoundException e, HttpServletRequest request) {
 		String errorMessage = "@" + request.getRequestURI() + " - " + e.getMessage();
 		log.error(errorMessage);
-		return response;
+		return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
 	}
 
 	@ExceptionHandler(PictureNotFoundException.class)
@@ -74,5 +79,42 @@ public class GlobalExceptionHandler {
 		String errorMessage = "@" + request.getRequestURI() + " - " + e.getMessage();
 		log.error(errorMessage);
 		return response;
+	}
+
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	private ResponseEntity<RegisterResponse> handleDataIntegrityViolationException(DataIntegrityViolationException e, HttpServletRequest request) {
+		Throwable cause = e.getCause();
+		RegisterResponse response;
+
+		if (cause instanceof ConstraintViolationException ex) {
+			switch (ex.getConstraintName()) {
+				case "users_username_key":
+					return new ResponseEntity<>(new RegisterResponse("Username is already taken!", "usernameInput"), HttpStatus.BAD_REQUEST);
+				case "users_email_key":
+					return new ResponseEntity<>(new RegisterResponse("E-mail address is already registered!", "emailInput"), HttpStatus.BAD_REQUEST);
+				case null:
+				default: break;
+			}
+		}
+
+		return new ResponseEntity<>(new RegisterResponse("Unknown error!", null), HttpStatus.BAD_REQUEST);
+	}
+
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	private ResponseEntity<RegisterResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException e, HttpServletRequest request) {
+		FieldError error = e.getBindingResult().getFieldError();
+		if (error != null) {
+			return new  ResponseEntity<>(new RegisterResponse(error.getDefaultMessage(), error.getField() + "Input"), HttpStatus.BAD_REQUEST);
+		}
+
+		return new ResponseEntity<>(new RegisterResponse("Validation error!", null), HttpStatus.BAD_REQUEST);
+	}
+
+	@ExceptionHandler(InsufficientStockException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	private ResponseEntity<String> handleInsufficientStockException(InsufficientStockException e, HttpServletRequest request) {
+		return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
 	}
 }

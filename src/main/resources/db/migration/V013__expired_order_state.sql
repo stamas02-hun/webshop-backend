@@ -1,0 +1,6 @@
+ALTER TABLE orders
+DROP CONSTRAINT orders_state_check;
+
+ALTER TABLE orders
+ADD CONSTRAINT orders_state_check
+CHECK (state IN ('AWAITING_PAYMENT', 'PAID', 'EXPIRED', 'CANCELLED', 'SHIPPED'));

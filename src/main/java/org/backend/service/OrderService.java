@@ -21,4 +21,8 @@ public interface OrderService {
 	List<OrderResponse> getOrdersByState(EOrderState state);
 
 	Optional<Order> getOrderWithItems(Long orderId);
+
+	List<OrderResponse> postOrder(long orderId);
+
+	void handleExpiredOrders();
 }

@@ -11,15 +11,15 @@ import org.hibernate.validator.constraints.Length;
 @Setter
 @AllArgsConstructor
 public class RegisterRequest {
-	@NotBlank
-	@Length(min = 4, max = 20)
+	@NotBlank(message = "Missing username!")
+	@Length(min = 5, max = 30, message = "The length of the username must be between 5 and 30 characters!")
 	private String username;
 
-	@NotBlank
+	@NotBlank(message = "Missing password!")
 	private String password;
 
-	@NotBlank
-	@Length(min = 5, max = 50)
-	@Pattern(regexp = "[a-zA-Z0-9.]{3,}@[a-zA-Z]{3,}.[a-zA-Z]{2,}")
+	@NotBlank(message = "Missing e-mail address!")
+	@Length(min = 5, max = 50, message = "The length of the e-mail address must be between 5 and 50 characters!")
+	@Pattern(regexp = "[a-zA-Z0-9.]{3,}@[a-zA-Z]{3,}.[a-zA-Z]{2,}", message = "Invalid e-mail address!")
 	private String email;
 }

@@ -1,12 +1,14 @@
 package org.backend.service;
 
 import lombok.RequiredArgsConstructor;
+import org.backend.exception.InsufficientStockException;
 import org.backend.model.*;
 import org.backend.payload.response.CheckoutResponse;
 import org.backend.payload.response.OrderResponse;
 import org.backend.payload.response.OrderedItemResponse;
 import org.backend.repository.OrderRepository;
 import org.backend.payload.request.OrderedItemRequest;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,7 +42,7 @@ public class OrderServiceImpl implements OrderService {
 			Product product = productService.getProductById(item.productId());
 
 			if (product.getStock() < item.quantity()) {
-				throw new RuntimeException("Not enough stock for product: " + product.getName());
+				throw new InsufficientStockException(String.format("There is insufficient stock for product: %s %s, we cannot take your order at the moment!", product.getBrand().getName(), product.getName()));
 			}
 
 			productService.updateStock(item.productId(), -item.quantity());
@@ -71,17 +73,12 @@ public class OrderServiceImpl implements OrderService {
 	@Transactional
 	public OrderResponse handlePayment(long orderId) {
 		Order order = orderRepository.findById(orderId).orElseThrow();
+		if (order.getState() != EOrderState.AWAITING_PAYMENT) return orderToOrderResponse(order);
+
 		Payment payment = mockPaymentService.processPayment(order);
 
 		if (payment.getStatus().equals(EPaymentStatus.SUCCESSFUL)) {
 			order.setState(EOrderState.PAID);
-		}
-		else {
-			order.setState(EOrderState.CANCELLED);
-
-			for (OrderedItem item : order.getOrderedItems()) {
-				productService.updateStock(item.getProduct().getId(), item.getQuantity());
-			}
 		}
 
 		return orderToOrderResponse(orderRepository.save(order));
@@ -106,6 +103,30 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	public Optional<Order> getOrderWithItems(Long orderId) {
 		return orderRepository.findByIdWithItems(orderId);
+	}
+
+	@Override
+	public List<OrderResponse> postOrder(long orderId) {
+		Order order = orderRepository.findById(orderId).orElseThrow();
+		order.setState(EOrderState.SHIPPED);
+		orderRepository.save(order);
+		return orderRepository.findAllByStateOrderByCreatedAtDesc(EOrderState.PAID).stream().map(this::orderToOrderResponse).toList();
+	}
+
+	@Override
+	@Transactional
+	@Scheduled(fixedRate = 60000)
+	public void handleExpiredOrders() {
+		LocalDateTime expirationTime = LocalDateTime.now().minusMinutes(15);
+		List<Order> expiredOrders = orderRepository.findExpiredOrders(expirationTime);
+
+		expiredOrders.forEach(order -> {
+			order.setState(EOrderState.EXPIRED);
+			for (OrderedItem item : order.getOrderedItems()) {
+				productService.updateStock(item.getProduct().getId(), item.getQuantity());
+			}
+		});
+		orderRepository.saveAll(expiredOrders);
 	}
 
 	private OrderResponse orderToOrderResponse(Order order) {

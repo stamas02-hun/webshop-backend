@@ -6,11 +6,13 @@ import org.backend.model.Category;
 import org.backend.payload.request.ProductEditRequest;
 import org.backend.payload.request.ProductRequest;
 import org.backend.payload.response.ProductDto;
+import org.backend.payload.response.Response;
 import org.backend.service.BrandService;
 import org.backend.service.CategoryService;
 import org.backend.service.ProductService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -99,7 +101,7 @@ public class ShopController {
 	@PostMapping("/add-stock")
 	@PreAuthorize("hasRole('ROLE_WORKER')")
 	public ResponseEntity<String> addStock(@RequestParam("id") long productId, @RequestParam("q") int quantity) {
-		int newStock = productService.updateStock(productId, quantity);
-		return ResponseEntity.ok("Product's (ID=" + productId + ") stock updated succesfuly" + newStock);
+		productService.updateStock(productId, quantity);
+		return ResponseEntity.ok(String.format("Stock updated for product (ID=%d) by %d successfully!", productId, quantity));
 	}
 }

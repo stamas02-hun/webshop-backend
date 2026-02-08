@@ -21,14 +21,14 @@ public class OrderController {
 	private final OrderService orderService;
 
 	@PostMapping("/new")
-	public ResponseEntity<CheckoutResponse> postNewOrder(@RequestBody OrderRequest orderRequest) {
+	public ResponseEntity<CheckoutResponse> createNewOrder(@RequestBody OrderRequest orderRequest) {
 		return new ResponseEntity<>(orderService.handleOrder(orderRequest.userId(), orderRequest.addressId(), orderRequest.orderedItems()), HttpStatus.CREATED);
 	}
 
 	@PostMapping("/{id}/pay")
 	public ResponseEntity<OrderResponse> payment(@PathVariable("id") long orderId) {
 		OrderResponse orderResponse = orderService.handlePayment(orderId);
-		return new ResponseEntity<>(orderResponse, orderResponse.state().equals(EOrderState.PAID) ? HttpStatus.OK : HttpStatus.PAYMENT_REQUIRED);
+		return ResponseEntity.ok(orderResponse);
 	}
 
 	@GetMapping("/my-orders")
@@ -47,7 +47,7 @@ public class OrderController {
 
 	@PutMapping("/post")
 	@PreAuthorize("hasRole('ROLE_WORKER')")
-	public ResponseEntity<OrderResponse> putOrder(@RequestParam("id") long orderId) {
-		return ResponseEntity.ok().body(null);
+	public ResponseEntity<List<OrderResponse>> postOrder(@RequestParam("id") long orderId) {
+		return ResponseEntity.ok().body(orderService.postOrder(orderId));
 	}
 }

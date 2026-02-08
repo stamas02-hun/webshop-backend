@@ -42,7 +42,7 @@ public class UserServiceImpl implements UserService {
 		roles.add(userRole);
 		user.setRoles(roles);
 		userRepository.save(user);
-		return new Response(HttpStatus.OK, "User registered successfully: " + user.getUsername());
+		return new Response(HttpStatus.OK, "User registered successfully!");
 	}
 
 	@Override
