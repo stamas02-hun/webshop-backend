@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.backend.model.EAppliesTo;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Getter
 @Setter
@@ -15,9 +15,9 @@ public class DiscountRequest {
 
 	private long target;
 
-	private LocalDateTime startTime;
+	private OffsetDateTime startTime;
 
-	private LocalDateTime endTime;
+	private OffsetDateTime endTime;
 
 	private boolean active;
 }

@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,5 +40,5 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 		WHERE order.state = 'AWAITING_PAYMENT'
 		AND order.createdAt < :expirationDateTime
 	""")
-	List<Order> findExpiredOrders(@Param("expirationDateTime") LocalDateTime expirationDateTime);
+	List<Order> findExpiredOrders(@Param("expirationDateTime") OffsetDateTime expirationDateTime);
 }

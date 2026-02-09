@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.backend.model.Discount;
 import org.backend.model.EAppliesTo;
 import org.backend.payload.request.DiscountRequest;
-import org.backend.payload.response.ProductDto;
 import org.backend.repository.DiscountRepository;
 import org.backend.service.dto.ProductDiscountContext;
 import org.springframework.data.domain.Page;
@@ -12,7 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -87,10 +86,10 @@ public class DiscountServiceImpl implements DiscountService {
 		List<Discount> discounts = discountRepository.findAll();
 
 		discounts.forEach(discount -> {
-			if (discount.isActive() && LocalDateTime.now().isAfter(discount.getEndTime())) {
+			if (discount.isActive() && OffsetDateTime.now().isAfter(discount.getEndTime())) {
 				discount.setActive(false);
 				discountRepository.save(discount);
-			} else if (!discount.isActive() && LocalDateTime.now().isAfter(discount.getStartTime()) && LocalDateTime.now().isBefore(discount.getEndTime())) {
+			} else if (!discount.isActive() && OffsetDateTime.now().isAfter(discount.getStartTime()) && OffsetDateTime.now().isBefore(discount.getEndTime())) {
 				discount.setActive(true);
 				discountRepository.save(discount);
 			}

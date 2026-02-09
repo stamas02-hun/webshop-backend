@@ -13,7 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,7 +36,7 @@ public class OrderServiceImpl implements OrderService {
 		Order order = new Order();
 		order.setUser(userService.getUser(userId));
 		order.setAddress(addressService.getAddressById(addressId).orElseThrow());
-		order.setCreatedAt(LocalDateTime.now());
+		ZonedDateTime.now(ZoneId.of("Europe/Budapest"));
 
 		BigDecimal totalPrice = BigDecimal.ZERO;
 
@@ -79,6 +81,7 @@ public class OrderServiceImpl implements OrderService {
 
 		if (payment.getStatus().equals(EPaymentStatus.SUCCESSFUL)) {
 			order.setState(EOrderState.PAID);
+			order.setPaidAt(OffsetDateTime.now(ZoneId.of("Europe/Budapest")));
 		}
 
 		return orderToOrderResponse(orderRepository.save(order));
@@ -109,6 +112,7 @@ public class OrderServiceImpl implements OrderService {
 	public List<OrderResponse> postOrder(long orderId) {
 		Order order = orderRepository.findById(orderId).orElseThrow();
 		order.setState(EOrderState.SHIPPED);
+		order.setCompletedAt(OffsetDateTime.now(ZoneId.of("Europe/Budapest")));
 		orderRepository.save(order);
 		return orderRepository.findAllByStateOrderByCreatedAtDesc(EOrderState.PAID).stream().map(this::orderToOrderResponse).toList();
 	}
@@ -117,7 +121,7 @@ public class OrderServiceImpl implements OrderService {
 	@Transactional
 	@Scheduled(fixedRate = 60000)
 	public void handleExpiredOrders() {
-		LocalDateTime expirationTime = LocalDateTime.now().minusMinutes(15);
+		OffsetDateTime expirationTime = OffsetDateTime.now(ZoneId.of("Europe/Budapest")).minusMinutes(15);
 		List<Order> expiredOrders = orderRepository.findExpiredOrders(expirationTime);
 
 		expiredOrders.forEach(order -> {
@@ -131,6 +135,6 @@ public class OrderServiceImpl implements OrderService {
 
 	private OrderResponse orderToOrderResponse(Order order) {
 		List<OrderedItemResponse> items = order.getOrderedItems().stream().map(i -> new OrderedItemResponse(i.getProduct().getId(), i.getQuantity(), i.getCurrentPrice().multiply(BigDecimal.valueOf(i.getQuantity())))).toList();
-		return new OrderResponse(order.getId(), order.getTotalPrice(), order.getState(), items);
+		return new OrderResponse(order.getId(), order.getTotalPrice(), order.getState(), items, order.getCreatedAt(), order.getPaidAt(), order.getCompletedAt());
 	}
 }

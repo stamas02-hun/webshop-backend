@@ -7,7 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "discounts")
@@ -31,10 +31,10 @@ public class Discount {
 	private long target;
 
 	@NotNull
-	private LocalDateTime startTime;
+	private OffsetDateTime startTime;
 
 	@NotNull
-	private LocalDateTime endTime;
+	private OffsetDateTime endTime;
 
 	@NotNull
 	private boolean active;

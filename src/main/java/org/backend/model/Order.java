@@ -7,7 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,9 +27,11 @@ public class Order {
 	private User user;
 
 	@NotNull
-	private LocalDateTime createdAt = LocalDateTime.now();
+	private OffsetDateTime createdAt = OffsetDateTime.now(ZoneId.of("Europe/Budapest"));
 
-	private LocalDateTime completedAt = null;
+	private OffsetDateTime paidAt = null;
+
+	private OffsetDateTime completedAt = null;
 
 	@NotNull
 	@Enumerated(EnumType.STRING)
