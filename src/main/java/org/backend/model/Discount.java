@@ -38,4 +38,7 @@ public class Discount {
 
 	@NotNull
 	private boolean active;
+
+	@NotNull
+	private boolean disabled = false;
 }

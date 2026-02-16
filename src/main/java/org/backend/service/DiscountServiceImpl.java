@@ -4,14 +4,18 @@ import lombok.RequiredArgsConstructor;
 import org.backend.model.Discount;
 import org.backend.model.EAppliesTo;
 import org.backend.payload.request.DiscountRequest;
+import org.backend.payload.response.DiscountResponse;
 import org.backend.repository.DiscountRepository;
 import org.backend.service.dto.ProductDiscountContext;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -22,8 +26,13 @@ public class DiscountServiceImpl implements DiscountService {
 	private final DiscountRepository discountRepository;
 
 	@Override
-	public Page<Discount> getActiveDiscounts(Pageable pageable) {
-		return discountRepository.findAll(pageable);
+	public Page<DiscountResponse> getActiveDiscounts(Pageable pageable) {
+		return discountRepository.findActiveDiscounts(OffsetDateTime.now(ZoneId.of("Europe/Budapest")), pageable);
+	}
+
+	@Override
+	public Page<DiscountResponse> getFutureDiscounts(Pageable pageable) {
+		return discountRepository.findFutureDiscounts(OffsetDateTime.now(ZoneId.of("Europe/Budapest")), pageable);
 	}
 
 	@Override
@@ -74,26 +83,34 @@ public class DiscountServiceImpl implements DiscountService {
 	}
 
 	@Override
-	public Discount disableDiscount(long discountId) {
+	public Page<DiscountResponse> disableDiscount(long discountId, Pageable pageable) {
 		Discount discount = discountRepository.findById(discountId).orElseThrow();
 		discount.setActive(false);
-		return discountRepository.save(discount);
+		discount.setDisabled(true);
+		discountRepository.save(discount);
+
+		Page<DiscountResponse> page = discountRepository.findActiveDiscounts(OffsetDateTime.now(ZoneId.of("Europe/Budapest")), pageable);
+		if (page.isEmpty() && !page.isFirst()) {
+			page = discountRepository.findActiveDiscounts(OffsetDateTime.now(ZoneId.of("Europe/Budapest")), PageRequest.of(0, pageable.getPageSize()));
+		}
+
+		return page;
 	}
 
 	@Override
 	@Scheduled(fixedDelay = 60000)
 	public void validateDiscounts() {
-		List<Discount> discounts = discountRepository.findAll();
-
+		List<Discount> discounts = discountRepository.findAllDiscountsToBeValidated(OffsetDateTime.now(ZoneId.of("Europe/Budapest")));
 		discounts.forEach(discount -> {
-			if (discount.isActive() && OffsetDateTime.now().isAfter(discount.getEndTime())) {
-				discount.setActive(false);
-				discountRepository.save(discount);
-			} else if (!discount.isActive() && OffsetDateTime.now().isAfter(discount.getStartTime()) && OffsetDateTime.now().isBefore(discount.getEndTime())) {
-				discount.setActive(true);
-				discountRepository.save(discount);
-			}
+			discount.setActive(!discount.isActive());
 		});
+
+		discountRepository.saveAll(discounts);
+	}
+
+	@Override
+	public int getNumberOfActiveDiscounts() {
+		return discountRepository.countAllByActiveTrue();
 	}
 
 	private Discount max(Discount a, Discount b) {
