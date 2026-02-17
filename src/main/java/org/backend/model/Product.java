@@ -52,7 +52,5 @@ public class Product {
 
 	private BigDecimal price;
 
-	//private int discount = 0;
-
 	private int stock;
 }
