@@ -2,6 +2,7 @@ package org.backend.repository;
 
 import org.backend.model.Product;
 import org.backend.model.SubCategory;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -10,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -54,4 +56,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 		ORDER BY product.name
 	""")
 	Page<Product> searchWithBrand(Long brandId, String search, Pageable pageable);
+
+	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
+	Page<Product> getProductsByFeaturedTrue(Pageable pageable);
+
+	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
+	List<Product> getAllByFeaturedTrue(Limit limit);
 }

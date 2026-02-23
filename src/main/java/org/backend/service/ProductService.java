@@ -4,6 +4,7 @@ import org.backend.model.Product;
 import org.backend.payload.request.ProductEditRequest;
 import org.backend.payload.request.ProductRequest;
 import org.backend.payload.response.ProductDto;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -35,4 +36,10 @@ public interface ProductService {
 	ProductDto setProductsPictures(long productId, List<Long> pictureIds);
 
 	int updateStock(long productId, int stock);
+
+	Page<ProductDto> getFeaturedProducts(Pageable pageable);
+
+	ProductDto toggleProductFeaturedStatus(long productId);
+
+	List<ProductDto> getFeaturedProducts(Limit limit);
 }

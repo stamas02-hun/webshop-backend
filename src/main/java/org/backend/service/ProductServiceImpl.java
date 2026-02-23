@@ -8,6 +8,7 @@ import org.backend.payload.request.ProductRequest;
 import org.backend.payload.response.ProductDto;
 import org.backend.repository.ProductRepository;
 import org.backend.service.dto.ProductDiscountContext;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -125,6 +126,24 @@ public class ProductServiceImpl implements ProductService {
 		return product.getStock();
 	}
 
+	@Override
+	public Page<ProductDto> getFeaturedProducts(Pageable pageable) {
+		return productRepository.getProductsByFeaturedTrue(pageable).map(ProductDto::new);
+	}
+
+	@Override
+	public List<ProductDto> getFeaturedProducts(Limit limit) {
+		List<ProductDto> products = productRepository.getAllByFeaturedTrue(limit).stream().map(ProductDto::new).toList();
+		return  setDiscount(products);
+	}
+
+	@Override
+	public ProductDto toggleProductFeaturedStatus(long productId) {
+		Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException("Product (ID=" + productId + ") not found"));
+		product.setFeatured(!product.isFeatured());
+		return new ProductDto(productRepository.save(product));
+	}
+
 	private ProductDto setDiscount(ProductDto productDto) {
 		Discount discount = discountService.getDiscount(productDto.getId(), productDto.getCategoryId());
 		if (discount != null) {
@@ -143,9 +162,25 @@ public class ProductServiceImpl implements ProductService {
 			Discount discount = discounts.get(dto.getId());
 			if (discount != null) {
 				dto.setDiscount(discount.getValue());
+				dto.setDiscountedPrice(dto.getPrice().multiply(BigDecimal.valueOf((100 - dto.getDiscount()) / 100)));
 			}
 		}
 
 		return page;
+	}
+
+	private List<ProductDto> setDiscount(List<ProductDto> products) {
+		List<ProductDiscountContext> productDiscountContexts = products.stream().map(product -> new ProductDiscountContext(product.getId(), product.getCategoryId())).toList();
+		Map<Long, Discount> discounts = discountService.getDiscountsForProducts(productDiscountContexts);
+
+		for (ProductDto dto : products) {
+			Discount discount = discounts.get(dto.getId());
+			if (discount != null) {
+				dto.setDiscount(discount.getValue());
+				dto.setDiscountedPrice(dto.getPrice().multiply(BigDecimal.valueOf((100 - dto.getDiscount()) / 100)));
+			}
+		}
+
+		return products;
 	}
 }

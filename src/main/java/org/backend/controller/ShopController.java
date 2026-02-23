@@ -10,11 +10,14 @@ import org.backend.payload.response.Response;
 import org.backend.service.BrandService;
 import org.backend.service.CategoryService;
 import org.backend.service.ProductService;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -103,5 +106,21 @@ public class ShopController {
 	public ResponseEntity<String> addStock(@RequestParam("id") long productId, @RequestParam("q") int quantity) {
 		productService.updateStock(productId, quantity);
 		return ResponseEntity.ok(String.format("Stock updated for product (ID=%d) by %d successfully!", productId, quantity));
+	}
+
+	@GetMapping("/featured")
+	public ResponseEntity<Page<ProductDto>> getFeaturedProducts(@RequestParam int page, @RequestParam(required = false, defaultValue = "10") int size) {
+		return ResponseEntity.ok(productService.getFeaturedProducts(PageRequest.of(page, size)));
+	}
+
+	@GetMapping("/featured-prods")
+	public ResponseEntity<List<ProductDto>> getFeaturedProds(@RequestParam int limit) {
+		return ResponseEntity.ok(productService.getFeaturedProducts(Limit.of(limit)));
+	}
+
+	@PutMapping("/toggle-featured")
+	@PreAuthorize("hasRole('ROLE_WORKER')")
+	public ResponseEntity<ProductDto> toggleFeaturedStatus(@RequestParam long productId) {
+		return ResponseEntity.ok(productService.toggleProductFeaturedStatus(productId));
 	}
 }

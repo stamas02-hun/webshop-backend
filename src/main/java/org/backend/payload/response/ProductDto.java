@@ -41,6 +41,8 @@ public class ProductDto {
 
 	private int stock;
 
+	private boolean featured;
+
 	public ProductDto(Product product) {
 		this.id = product.getId();
 
@@ -60,6 +62,6 @@ public class ProductDto {
 		this.picturePaths = product.getPictures().stream().map(Picture::getPath).collect(Collectors.toSet());
 		this.price = product.getPrice();
 		this.stock = product.getStock();
-
+		this.featured = product.isFeatured();
 	}
 }
