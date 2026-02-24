@@ -7,4 +7,18 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 
-public record OrderResponse(long orderId, BigDecimal totalPrice, EOrderState state, List<OrderedItemResponse> items, OffsetDateTime createdAt, OffsetDateTime paidAt, OffsetDateTime completedAt) implements Serializable { }
+public record OrderResponse(
+		long orderId,
+		BigDecimal totalPrice,
+		EOrderState state,
+		List<OrderedItemResponse> items,
+		OffsetDateTime createdAt,
+		OffsetDateTime paidAt,
+		OffsetDateTime completedAt,
+		int addressPostalCode,
+		String addressCounty,
+		String addressCity,
+		String addressStreet,
+		int addressHouseNumber,
+		String additionalInfo
+	) implements Serializable { }

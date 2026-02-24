@@ -3,6 +3,7 @@ package org.backend.service;
 import lombok.RequiredArgsConstructor;
 import org.backend.exception.InsufficientStockException;
 import org.backend.model.*;
+import org.backend.payload.request.OrderRequest;
 import org.backend.payload.response.CheckoutResponse;
 import org.backend.payload.response.OrderResponse;
 import org.backend.payload.response.OrderedItemResponse;
@@ -32,15 +33,20 @@ public class OrderServiceImpl implements OrderService {
 
 	@Override
 	@Transactional
-	public CheckoutResponse handleOrder(Long userId, long addressId, List<OrderedItemRequest> items) {
+	public CheckoutResponse handleOrder(OrderRequest orderRequest) {
 		Order order = new Order();
-		order.setUser(userService.getUser(userId));
-		order.setAddress(addressService.getAddressById(addressId).orElseThrow());
+		order.setUser(userService.getUser(orderRequest.userId()));
+		order.setAddressPostalCode(orderRequest.addressPostalCode());
+		order.setAddressCounty(orderRequest.addressCounty());
+		order.setAddressCity(orderRequest.addressCity());
+		order.setAddressStreet(orderRequest.addressStreet());
+		order.setAddressHouseNumber(orderRequest.addressHouseNumber());
+		order.setAdditionalInfo(orderRequest.additionalInfo());
 		ZonedDateTime.now(ZoneId.of("Europe/Budapest"));
 
 		BigDecimal totalPrice = BigDecimal.ZERO;
 
-		for (OrderedItemRequest item : items) {
+		for (OrderedItemRequest item : orderRequest.orderedItems()) {
 			Product product = productService.getProductById(item.productId());
 
 			if (product.getStock() < item.quantity()) {
@@ -68,7 +74,7 @@ public class OrderServiceImpl implements OrderService {
 
 		Order savedOrder = orderRepository.save(order);
 
-		return new CheckoutResponse(orderToOrderResponse(savedOrder), cartService.clearCart(userId));
+		return new CheckoutResponse(orderToOrderResponse(savedOrder), cartService.clearCart(orderRequest.userId()));
 	}
 
 	@Override
@@ -135,6 +141,20 @@ public class OrderServiceImpl implements OrderService {
 
 	private OrderResponse orderToOrderResponse(Order order) {
 		List<OrderedItemResponse> items = order.getOrderedItems().stream().map(i -> new OrderedItemResponse(i.getProduct().getId(), i.getQuantity(), i.getCurrentPrice().multiply(BigDecimal.valueOf(i.getQuantity())))).toList();
-		return new OrderResponse(order.getId(), order.getTotalPrice(), order.getState(), items, order.getCreatedAt(), order.getPaidAt(), order.getCompletedAt());
+		return new OrderResponse(
+			order.getId(),
+			order.getTotalPrice(),
+			order.getState(),
+			items,
+			order.getCreatedAt(),
+			order.getPaidAt(),
+			order.getCompletedAt(),
+			order.getAddressPostalCode(),
+			order.getAddressCounty(),
+			order.getAddressCity(),
+			order.getAddressStreet(),
+			order.getAddressHouseNumber(),
+			order.getAdditionalInfo()
+		);
 	}
 }

@@ -22,7 +22,7 @@ public class OrderController {
 
 	@PostMapping("/new")
 	public ResponseEntity<CheckoutResponse> createNewOrder(@RequestBody OrderRequest orderRequest) {
-		return new ResponseEntity<>(orderService.handleOrder(orderRequest.userId(), orderRequest.addressId(), orderRequest.orderedItems()), HttpStatus.CREATED);
+		return new ResponseEntity<>(orderService.handleOrder(orderRequest), HttpStatus.CREATED);
 	}
 
 	@PostMapping("/{id}/pay")

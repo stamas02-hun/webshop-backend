@@ -36,10 +36,24 @@ public class Order {
 	@NotNull
 	@Enumerated(EnumType.STRING)
 	private EOrderState state = EOrderState.AWAITING_PAYMENT;
+	
+	@NotNull
+	private int addressPostalCode;
 
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "address_id", nullable = false)
-	private Address address;
+	@NotNull
+	private String addressCounty;
+
+	@NotNull
+	private String addressCity;
+
+	@NotNull
+	private String addressStreet;
+
+	@NotNull
+	private int addressHouseNumber;
+
+	@NotNull
+	private String additionalInfo;
 
 	@OneToMany(
 			mappedBy = "order",
@@ -48,5 +62,6 @@ public class Order {
 	)
 	private List<OrderedItem> orderedItems = new ArrayList<>();
 
+	@NotNull
 	private BigDecimal totalPrice;
 }
