@@ -26,7 +26,6 @@ public class OrderServiceImpl implements OrderService {
 	private final OrderRepository orderRepository;
 	private final UserService userService;
 	private final ProductService productService;
-	private final AddressService addressService;
 	private final DiscountService discountService;
 	private final MockPaymentService  mockPaymentService;
 	private final CartService cartService;
@@ -35,7 +34,10 @@ public class OrderServiceImpl implements OrderService {
 	@Transactional
 	public CheckoutResponse handleOrder(OrderRequest orderRequest) {
 		Order order = new Order();
-		order.setUser(userService.getUser(orderRequest.userId()));
+		order.setUser(orderRequest.userId() == null ? null : userService.getUser(orderRequest.userId()));
+		order.setCustomerEmail(orderRequest.customerEmail());
+		order.setCustomerName(orderRequest.customerName());
+		order.setCustomerPhoneNumber(orderRequest.customerPhoneNumber());
 		order.setAddressPostalCode(orderRequest.addressPostalCode());
 		order.setAddressCounty(orderRequest.addressCounty());
 		order.setAddressCity(orderRequest.addressCity());
@@ -74,7 +76,7 @@ public class OrderServiceImpl implements OrderService {
 
 		Order savedOrder = orderRepository.save(order);
 
-		return new CheckoutResponse(orderToOrderResponse(savedOrder), cartService.clearCart(orderRequest.userId()));
+		return new CheckoutResponse(orderToOrderResponse(savedOrder), orderRequest.userId() == null ? null : cartService.clearCart(orderRequest.userId()));
 	}
 
 	@Override
@@ -149,6 +151,9 @@ public class OrderServiceImpl implements OrderService {
 			order.getCreatedAt(),
 			order.getPaidAt(),
 			order.getCompletedAt(),
+			order.getCustomerEmail(),
+			order.getCustomerName(),
+			order.getCustomerPhoneNumber(),
 			order.getAddressPostalCode(),
 			order.getAddressCounty(),
 			order.getAddressCity(),

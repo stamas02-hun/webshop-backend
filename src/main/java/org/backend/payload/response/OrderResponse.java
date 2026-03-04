@@ -15,10 +15,13 @@ public record OrderResponse(
 		OffsetDateTime createdAt,
 		OffsetDateTime paidAt,
 		OffsetDateTime completedAt,
-		int addressPostalCode,
+		String customerEmail,
+		String customerName,
+		String customerPhoneNumber,
+		String addressPostalCode,
 		String addressCounty,
 		String addressCity,
 		String addressStreet,
-		int addressHouseNumber,
+		String addressHouseNumber,
 		String additionalInfo
 	) implements Serializable { }

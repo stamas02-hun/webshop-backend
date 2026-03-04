@@ -32,12 +32,11 @@ public class OrderController {
 	}
 
 	@GetMapping("/my-orders")
+	@PreAuthorize("hasAnyRole('ROLE_USER', 'ROLE_WORKER', 'ROLE_ADMIN')")
 	public ResponseEntity<List<OrderResponse>> getMyOrders(@RequestParam(required = true, name = "u") long userId) {
 		List<OrderResponse> orders = orderService.getOrdersForUser(userId);
 		return ResponseEntity.ok(orders);
 	}
-
-	//@GetMapping("/view-order")
 
 	@GetMapping("/view-orders")
 	@PreAuthorize("hasRole('ROLE_WORKER')")

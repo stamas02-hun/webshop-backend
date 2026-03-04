@@ -20,7 +20,7 @@ public class Address {
 	private String county;
 
 	@NotNull
-	private int postalCode;
+	private String postalCode;
 
 	@NotBlank
 	private String city;
@@ -29,7 +29,7 @@ public class Address {
 	private String street;
 
 	@NotNull
-	private int houseNumber;
+	private String houseNumber;
 
 	private String additionalInfo;
 
