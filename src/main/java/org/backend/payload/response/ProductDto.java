@@ -1,19 +1,18 @@
 package org.backend.payload.response;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.backend.model.Brand;
 import org.backend.model.Picture;
 import org.backend.model.Product;
-import org.backend.model.SubCategory;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 @Getter
 @Setter
+@NoArgsConstructor
 public class ProductDto {
 	private long id;
 

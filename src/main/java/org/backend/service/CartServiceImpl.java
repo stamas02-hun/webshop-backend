@@ -7,7 +7,9 @@ import org.backend.model.Cart;
 import org.backend.model.CartItem;
 import org.backend.model.Discount;
 import org.backend.model.Product;
+import org.backend.payload.request.MergeCartRequest;
 import org.backend.payload.response.CartDto;
+import org.backend.payload.response.CartItemDto;
 import org.backend.repository.CartItemRepository;
 import org.backend.repository.CartRepository;
 import org.backend.repository.ProductRepository;
@@ -17,8 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -86,6 +88,36 @@ public class CartServiceImpl implements CartService {
 		Cart cart = getCart(userId);
 		cart.getCartItems().clear();
 		return getUserCart(userId);
+	}
+
+	@Override
+	public CartDto mergeGuestCart(MergeCartRequest request) {
+		Cart cart = getCart(request.userId());
+		List<CartItem> existingItems = cartItemRepository.findByCartId(cart.getId());
+
+		Map<Long, CartItem> existingItemsMap = existingItems.stream().collect(Collectors.toMap(item -> item.getProduct().getId(), item -> item));
+		Set<Long> guestCartProductIds = Arrays.stream(request.items()).map(item -> item.getProduct().getId()).collect(Collectors.toSet());
+		Map<Long, Product> productMap = productRepository.findAllById(guestCartProductIds).stream().collect(Collectors.toMap(Product::getId, product -> product));
+
+		List<CartItem> itemsToSave = new ArrayList<>();
+
+		for (CartItemDto dto : request.items()) {
+			CartItem cartItem = existingItemsMap.get(dto.getProduct().getId());
+
+			if (cartItem == null) {
+				cartItem = new CartItem();
+				cartItem.setCart(cart);
+				cartItem.setProduct(productMap.get(dto.getProduct().getId()));
+				cartItem.setQuantity(0);
+			}
+
+			cartItem.setQuantity(cartItem.getQuantity() + dto.getQuantity());
+			itemsToSave.add(cartItem);
+		}
+
+		cartItemRepository.saveAll(itemsToSave);
+
+		return getUserCart(request.userId());
 	}
 
     private Cart getCart(Long userId) {

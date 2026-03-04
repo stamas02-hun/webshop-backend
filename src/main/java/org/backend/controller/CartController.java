@@ -1,7 +1,7 @@
 package org.backend.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.backend.model.Cart;
+import org.backend.payload.request.MergeCartRequest;
 import org.backend.payload.response.CartDto;
 import org.backend.service.CartService;
 import org.springframework.web.bind.annotation.*;
@@ -36,5 +36,10 @@ public class CartController {
 	@DeleteMapping("/clear")
 	public CartDto clearCart(@RequestParam Long userId) {
 		return cartService.clearCart(userId);
+	}
+
+	@PutMapping("/merge-guest-cart")
+	public CartDto mergeGuestCart(@RequestBody MergeCartRequest request) {
+		return cartService.mergeGuestCart(request);
 	}
 }

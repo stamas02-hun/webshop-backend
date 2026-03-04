@@ -1,5 +1,6 @@
 package org.backend.service;
 
+import org.backend.payload.request.MergeCartRequest;
 import org.backend.payload.response.CartDto;
 
 public interface CartService {
@@ -13,4 +14,6 @@ public interface CartService {
     public CartDto removeProductFromCart(Long userId, Long productId);
 
 	public CartDto clearCart(Long userId);
+
+	public CartDto mergeGuestCart(MergeCartRequest request);
 }
