@@ -23,6 +23,7 @@ public interface DiscountRepository extends JpaRepository<Discount, Long> {
 			discount.appliesTo AS appliesTo,
 			discount.startTime AS startTime,
 			discount.endTime AS endTime,
+			discount.target AS targetId,
 			CASE
 				WHEN discount.appliesTo = 'PRODUCT' THEN product.name
 				WHEN discount.appliesTo = 'CATEGORY' THEN subCategory.name
@@ -48,6 +49,7 @@ public interface DiscountRepository extends JpaRepository<Discount, Long> {
 			discount.appliesTo AS appliesTo,
 			discount.startTime AS startTime,
 			discount.endTime AS endTime,
+			discount.target AS targetId,
 			CASE
 				WHEN discount.appliesTo = 'PRODUCT' THEN product.name
 				WHEN discount.appliesTo = 'CATEGORY' THEN subCategory.name
