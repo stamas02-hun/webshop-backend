@@ -5,15 +5,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.backend.model.Address;
 import org.backend.model.ERole;
-import org.backend.model.User;
 import org.backend.payload.request.LoginRequest;
 import org.backend.payload.request.PasswordEditRequest;
 import org.backend.payload.request.RegisterRequest;
 import org.backend.payload.request.UserAddressRequest;
 import org.backend.payload.response.Response;
 import org.backend.payload.response.JwtResponse;
+import org.backend.payload.response.UserDTO;
 import org.backend.security.jwt.JwtUtils;
 import org.backend.service.AddressService;
 import org.backend.service.UserDetailServiceImpl;
@@ -25,14 +26,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Set;
 
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
+@Slf4j(topic = "securityLogger")
 public class AuthController {
 
 	private final AuthenticationManager authenticationManager;
@@ -45,20 +49,25 @@ public class AuthController {
 	private int cookieMaxAge;
 
 	@PostMapping("/login")
-	public ResponseEntity<?> login(@RequestBody @Valid LoginRequest loginRequest, HttpServletResponse response) {
-		Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
-		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-		String accessToken = jwtUtils.generateToken(userDetails);
-		String refreshToken = jwtUtils.generateRefreshToken(userDetails);
+	public ResponseEntity<?> login(@RequestBody @Valid LoginRequest loginRequest, HttpServletRequest request, HttpServletResponse response) {
+		try {
+			Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+			UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+			String accessToken = jwtUtils.generateToken(userDetails);
+			String refreshToken = jwtUtils.generateRefreshToken(userDetails);
+			Cookie cookie = new Cookie("refreshToken", refreshToken);
+			cookie.setHttpOnly(true);
+			cookie.setSecure(true);
+			cookie.setPath("/");
+			cookie.setMaxAge(cookieMaxAge);
+			response.addCookie(cookie);
 
-		Cookie cookie = new Cookie("refreshToken", refreshToken);
-		cookie.setHttpOnly(true);
-		cookie.setSecure(true);
-		cookie.setPath("/");
-		cookie.setMaxAge(cookieMaxAge);
-		response.addCookie(cookie);
-
-		return ResponseEntity.ok(new JwtResponse(userDetails.getId(), userDetails.getUsername(), userDetails.getEmail(), userDetails.getAuthorities(), accessToken));
+			return ResponseEntity.ok(new JwtResponse(userDetails.getId(), userDetails.getUsername(), userDetails.getEmail(), userDetails.getAuthorities(), accessToken));
+		}
+		catch (AuthenticationException e) {
+			log.warn("Failed login attempt: Username={}, Reason={}, IP={}", loginRequest.getUsername(), e.getMessage(), request.getRemoteAddr());
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Bad credentials"));
+		}
 	}
 
 	@PostMapping("/refresh")
@@ -78,9 +87,9 @@ public class AuthController {
 	}
 
 	@PostMapping("/register")
-	public ResponseEntity<String> register(@Valid @RequestBody RegisterRequest registerRequest) {
-		Response response = userService.registerUser(registerRequest);
-		return ResponseEntity.status(response.getStatus()).body(response.getMessage());
+	public ResponseEntity<UserDTO> register(@Valid @RequestBody RegisterRequest registerRequest) {
+		UserDTO user = userService.registerUser(registerRequest);
+		return ResponseEntity.status(HttpStatus.OK).body(user);
 	}
 
 	@PostMapping("/edit-password")

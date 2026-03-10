@@ -1,5 +1,6 @@
 package org.backend.service;
 
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.backend.model.Discount;
 import org.backend.model.EAppliesTo;
@@ -23,6 +24,9 @@ import java.util.stream.Collectors;
 public class DiscountServiceImpl implements DiscountService {
 
 	private final DiscountRepository discountRepository;
+
+	@Getter
+	private List<Discount> recentlyValidatedDiscounts = new ArrayList<>();
 
 	@Override
 	public Page<DiscountResponse> getActiveDiscounts(Pageable pageable) {
@@ -100,10 +104,12 @@ public class DiscountServiceImpl implements DiscountService {
 	@Scheduled(fixedDelay = 60000)
 	public void validateDiscounts() {
 		List<Discount> discounts = discountRepository.findAllDiscountsToBeValidated(OffsetDateTime.now(ZoneId.of("Europe/Budapest")));
+
 		discounts.forEach(discount -> {
 			discount.setActive(!discount.isActive());
 		});
 
+		recentlyValidatedDiscounts = discounts;
 		discountRepository.saveAll(discounts);
 	}
 

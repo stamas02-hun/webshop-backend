@@ -3,13 +3,16 @@ package org.backend.service;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
+import org.backend.exception.EmailAlreadyRegisteredException;
 import org.backend.exception.UserNotFoundException;
+import org.backend.exception.UsernameAlreadyRegisteredException;
 import org.backend.model.ERole;
 import org.backend.model.Role;
 import org.backend.model.User;
 import org.backend.payload.request.PasswordEditRequest;
 import org.backend.payload.request.RegisterRequest;
 import org.backend.payload.response.Response;
+import org.backend.payload.response.UserDTO;
 import org.backend.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -35,14 +38,21 @@ public class UserServiceImpl implements UserService {
 	private final PageableHandlerMethodArgumentResolverCustomizer pageableCustomizer;
 
 	@Override
-	public Response registerUser(RegisterRequest registerRequest) {
+	public UserDTO registerUser(RegisterRequest registerRequest) {
+		if (userRepository.existsByUsername(registerRequest.getUsername())) {
+			throw new UsernameAlreadyRegisteredException("Username is already taken");
+		}
+
+		if (userRepository.existsByEmail(registerRequest.getEmail())) {
+			throw new EmailAlreadyRegisteredException("Email is already registered");
+		}
+
 		User user = new User(registerRequest.getUsername(), passwordEncoder.encode(registerRequest.getPassword()), registerRequest.getEmail());
 		Set<Role> roles = new HashSet<>();
 		Role userRole = roleService.getRole(ERole.ROLE_USER);
 		roles.add(userRole);
 		user.setRoles(roles);
-		userRepository.save(user);
-		return new Response(HttpStatus.OK, "User registered successfully!");
+		return userToUserDTO(userRepository.save(user));
 	}
 
 	@Override
@@ -149,5 +159,9 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public Page<User> searchByUsernameAndRolePaginated(String username, ERole role, Pageable pageable) {
 		return userRepository.findByRoles_RoleAndUsernameContainingIgnoreCase(role, username, pageable);
+	}
+
+	private UserDTO userToUserDTO(User user) {
+		return new UserDTO(user.getId(), user.getUsername());
 	}
 }

@@ -9,6 +9,7 @@ import org.postgresql.util.PSQLException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
-@Slf4j(topic = "fileLogger")
+@Slf4j(topic = "errorLogger")
 public class GlobalExceptionHandler {
 
 	@ExceptionHandler(PSQLException.class)
@@ -115,6 +116,18 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(InsufficientStockException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	private ResponseEntity<String> handleInsufficientStockException(InsufficientStockException e, HttpServletRequest request) {
+		return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+	}
+
+	@ExceptionHandler(UsernameAlreadyRegisteredException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	private ResponseEntity<String> handleUsernameAlreadyRegisteredException(UsernameAlreadyRegisteredException e, HttpServletRequest request) {
+		return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+	}
+
+	@ExceptionHandler(EmailAlreadyRegisteredException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	private ResponseEntity<String> handleEmailAlreadyRegisteredException(EmailAlreadyRegisteredException e, HttpServletRequest request) {
 		return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
 	}
 }

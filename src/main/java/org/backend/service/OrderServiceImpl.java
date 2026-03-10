@@ -1,5 +1,6 @@
 package org.backend.service;
 
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.backend.exception.InsufficientStockException;
 import org.backend.model.*;
@@ -17,6 +18,7 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,6 +31,9 @@ public class OrderServiceImpl implements OrderService {
 	private final DiscountService discountService;
 	private final MockPaymentService  mockPaymentService;
 	private final CartService cartService;
+
+	@Getter
+	private List<Order> recentlyExpiredOrders = new ArrayList<>();
 
 	@Override
 	@Transactional
@@ -138,7 +143,9 @@ public class OrderServiceImpl implements OrderService {
 				productService.updateStock(item.getProduct().getId(), item.getQuantity());
 			}
 		});
+
 		orderRepository.saveAll(expiredOrders);
+		recentlyExpiredOrders = expiredOrders;
 	}
 
 	private OrderResponse orderToOrderResponse(Order order) {

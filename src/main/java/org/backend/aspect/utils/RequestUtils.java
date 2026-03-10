@@ -1,0 +1,26 @@
+package org.backend.aspect.utils;
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.backend.service.UserDetailsImpl;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+public class RequestUtils {
+	public static String getClientIp() {
+		ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+		if (attributes == null) return "UNKNOWN";
+
+		HttpServletRequest request = attributes.getRequest();
+		return request.getRemoteAddr();
+	}
+
+	public static long getUserId() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+		UserDetailsImpl user = (UserDetailsImpl) authentication.getPrincipal();
+
+		return user.getId();
+	}
+}

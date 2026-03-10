@@ -73,7 +73,11 @@ public class SecurityConfig {
 						.requestMatchers("/discount/**").permitAll()
 						.requestMatchers("/orders/**").permitAll()
 						.anyRequest().authenticated()
-				).formLogin(form -> form.loginPage("/auth/signin").loginProcessingUrl("/auth/signin"));
+				)
+				.formLogin(form -> form
+						.loginPage("/auth/signin")
+						.loginProcessingUrl("/auth/signin")
+				);
 
 		http.authenticationProvider(daoAuthenticationProvider());
 		http.addFilterBefore(authenticationTokenFilter(), UsernamePasswordAuthenticationFilter.class);
