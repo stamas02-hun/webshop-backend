@@ -13,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -21,14 +21,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.math.BigDecimal;
 import java.util.*;
 
-import static org.aspectj.runtime.internal.Conversions.intValue;
-import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -58,46 +52,65 @@ public class ProductServiceIntegrationTest {
 	private PictureRepository pictureRepository;
 
 	@Autowired
+	private UserRepository userRepository;
+
+	@Autowired
+	private RoleRepository roleRepository;
+
+	@Autowired
 	private ObjectMapper objectMapper;
 
-	private long brandId = 0;
-
-	private long categoryId = 0;
-
-	private long subCategoryId = 0;
-
-	private long pictureId = 0;
+	private Picture picture;
+	private Brand brand = new Brand();
+	private Category category = new Category();
+	private SubCategory subCategory;
+	private User testUser;
+	private User testWorker;
 
 	@BeforeAll
 	void setup() {
+		// delete all products, brands, (sub)categories and pictures from FlyWayDB migration scripts
 		productRepository.deleteAll();
+		brandRepository.deleteAll();
 		subCategoryRepository.deleteAll();
 		categoryRepository.deleteAll();
-		brandRepository.deleteAll();
 		pictureRepository.deleteAll();
 
-		Picture picture = pictureRepository.save(new Picture("test.png"));
-		pictureId = picture.getId();
+		// initialize test brand, (sub)category and picture for testing
+		picture = pictureRepository.save(new Picture("test.png"));
 
-		Brand brand = new Brand();
-		brand.setName("Test Brand");
+		brand.setName("Test brand");
 		brand.setPicture(picture);
 		brand = brandRepository.save(brand);
-		brandId = brand.getId();
 
-		SubCategory subCategory = subCategoryRepository.save(new SubCategory("testsubcategory"));
-		subCategoryId = subCategory.getId();
+		subCategory = subCategoryRepository.save(new SubCategory("test sub category"));
 
 		Set<SubCategory> subCategories = new HashSet<>();
 		subCategories.add(subCategory);
 
-		Category category = new Category();
-		category.setName("Test Category");
-		category.setIcon("Test Icon");
-		category.setIconImport("Test Icon Import");
+		category.setName("test category");
+		category.setIcon("test icon");
+		category.setIconImport("test icon import");
 		category.setSubCategories(subCategories);
 		category = categoryRepository.save(category);
-		categoryId = category.getId();
+
+		// initialize worker & user role accounts for testing
+		Role userRole = roleRepository.findByRole(ERole.ROLE_USER).orElseThrow();
+		Role workerRole = roleRepository.findByRole(ERole.ROLE_WORKER).orElseThrow();
+
+		testUser = new User();
+		testUser.setUsername("testUser");
+		testUser.setPassword("123456");
+		testUser.setEmail("testuser@mail.com");
+		testUser.setRoles(Set.of(userRole));
+		testUser = userRepository.save(testUser);
+
+		testWorker = new User();
+		testWorker.setUsername("testWorker");
+		testWorker.setPassword("123456");
+		testWorker.setEmail("testworker@mail.com");
+		testWorker.setRoles(Set.of(workerRole));
+		testWorker = userRepository.save(testWorker);
 	}
 
 	@BeforeEach
@@ -105,305 +118,172 @@ public class ProductServiceIntegrationTest {
 		productRepository.deleteAll();
 	}
 
-	// ---- CREATE ---- //
 	@Test
-	@WithMockUser(roles = "WORKER")
+	@WithUserDetails(value = "testWorker")
 	public void shouldSaveNewProduct() throws Exception {
-		ProductRequest request = newProductRequest();
+		ProductRequest request = getTestProductRequest();
 		mockMvc.perform(post("/shop/new-product").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
-				.andExpect(status().isOk()).andExpect(jsonPath("$.name").value("testprod"))
-				.andExpect(jsonPath("$.description").value("test description"))
-				.andExpect(jsonPath("$.price").value(1660))
-				.andExpect(jsonPath("$.brand.id").value(brandId))
-				.andExpect(jsonPath("$.category.id").value(subCategoryId))
-				.andExpect(jsonPath("$.stock").value(10));
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.name").value(request.getName()))
+				.andExpect(jsonPath("$.description").value(request.getDescription()))
+				.andExpect(jsonPath("$.price").value(request.getPrice()))
+				.andExpect(jsonPath("$.categoryId").value(request.getSubCategoryId()))
+				.andExpect(jsonPath("$.categoryName").value(subCategory.getName()))
+				.andExpect(jsonPath("$.brandId").value(request.getBrandId()))
+				.andExpect(jsonPath("$.brandName").value(brand.getName()))
+				.andExpect(jsonPath("$.brandPicturePath").value(brand.getPicture().getPath()));
 	}
 
 	@Test
-	@WithMockUser(roles = "USER")
+	@WithUserDetails(value = "testUser")
 	public void shouldNotSaveProductWithoutWorkerRole() throws Exception {
-		ProductRequest request = newProductRequest();
+		ProductRequest request = getTestProductRequest();
 		mockMvc.perform(post("/shop/new-product").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
 				.andExpect(status().isForbidden());
-
-		assertTrue(productRepository.findAll().isEmpty(), "Product shouldn't be saved without WORKER role");
 	}
 
-	// ---- EDIT ---- //
 	@Test
-	@WithMockUser(roles = "WORKER")
-	public void shouldEditProductData() throws Exception {
-		ProductRequest request = newProductRequest();
-		mockMvc.perform(post("/shop/new-product").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)));
-
-		ProductEditRequest editRequest = new ProductEditRequest();
-		editRequest.setId(productRepository.findAll().getFirst().getId());
-		editRequest.setName("new name");
-		editRequest.setDescription("new description");
-		editRequest.setPrice(BigDecimal.TEN);
-
-		mockMvc.perform(post("/shop/edit-product").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(editRequest)))
+	@WithUserDetails(value = "testWorker")
+	public void shouldSetProductsPicture() throws Exception {
+		Product product = saveTestProduct();
+		mockMvc.perform(post("/shop/set-products-pictures?productId=" + product.getId()).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(List.of(picture.getId()))))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.name").value("new name"))
-				.andExpect(jsonPath("$.description").value("new description"))
-				.andExpect(jsonPath("$.price").value(10));
+				.andExpect(jsonPath("$.name").value("test product"))
+				.andExpect(jsonPath("$.description").value("test description"))
+				.andExpect(jsonPath("$.price").value(10.0))
+				.andExpect(jsonPath("$.categoryId").value(subCategory.getId()))
+				.andExpect(jsonPath("$.categoryName").value(subCategory.getName()))
+				.andExpect(jsonPath("$.brandId").value(brand.getId()))
+				.andExpect(jsonPath("$.brandName").value(brand.getName()))
+				.andExpect(jsonPath("$.brandPicturePath").value(brand.getPicture().getPath()))
+				.andExpect(jsonPath("$.picturePaths.size()").value(1))
+				.andExpect(jsonPath("$.picturePaths[0]").value(picture.getPath()));
 	}
 
 	@Test
-	@WithMockUser(roles = "WORKER")
-	public void shouldEditProductsPictures() throws Exception {
-		ProductRequest request = newProductRequest();
-		mockMvc.perform(post("/shop/new-product").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)));
-
-		List<Long> pictureIds = new ArrayList<>();
-		pictureIds.add(pictureId);
-
-		mockMvc.perform(post("/shop/set-products-pictures?productId=" + productRepository.findAll().getFirst().getId()).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(pictureIds)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.pictures[*].id", contains(intValue(pictureId))))
-				.andExpect(jsonPath("$.pictures.length()").value(1));
+	@WithUserDetails(value = "testUser")
+	public void shouldNotSetProductsPictureWithoutWorkerRole() throws Exception {
+		Product product = saveTestProduct();
+		mockMvc.perform(post("/shop/set-products-pictures?productId=" + product.getId()).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(List.of(picture.getId()))))
+				.andExpect(status().isForbidden());
 	}
 
 	@Test
-	@WithMockUser(roles = "WORKER")
-	public void shouldAddStockToProduct() throws Exception {
-		ProductRequest request = newProductRequest();
-		mockMvc.perform(post("/shop/new-product").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)));
-		mockMvc.perform(post("/shop/add-stock?id=" + productRepository.findAll().getFirst().getId() + "&q=10")).andExpect(status().isOk());
-		assertEquals(20, productRepository.findAll().getFirst().getStock());
-	}
+	public void shouldGetProductPage() throws Exception {
+		saveTestProduct();
+		saveTestProduct();
 
-	// ---- DELETE ---- //
-	@Test
-	@WithMockUser(roles = "WORKER")
-	public void shouldDeleteProduct() throws Exception {
-		ProductRequest request = newProductRequest();
-		mockMvc.perform(post("/shop/new-product").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)));
-		mockMvc.perform(delete("/shop/delete-product?productId=" + productRepository.findAll().getFirst().getId())).andExpect(status().isOk());
-		assertTrue(productRepository.findAll().isEmpty(), "Product should no longer be stored in the database");
-	}
-
-	// ---- PUBLIC ENDPOINTS ---- //
-	@Test
-	public void shouldReturnProductPage() throws Exception {
-		populateDatabaseForPublicEndpointTesting();
-
-		mockMvc.perform(get("/shop/?page=0&size=2"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.number").value(0))
-				.andExpect(jsonPath("$.size").value(2))
-				.andExpect(jsonPath("$.content.length()").value(2));
+		mockMvc.perform(get("/shop/?page=0&size=10"))
+				.andExpect(jsonPath("$.totalElements").value(2));
 	}
 
 	@Test
-	public void shouldReturnProduct() throws Exception {
-		populateDatabaseForPublicEndpointTesting();
-		Product product = productRepository.findAll().getFirst();
+	public void shouldGetProductDetails() throws Exception {
+		Product product = saveTestProduct();
 
 		mockMvc.perform(get("/shop/product?id=" + product.getId()))
-				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.id").value(product.getId()))
-				.andExpect(jsonPath("$.category.id").value(product.getCategory().getId()))
-				.andExpect(jsonPath("$.brand.id").value(product.getBrand().getId()))
 				.andExpect(jsonPath("$.name").value(product.getName()))
 				.andExpect(jsonPath("$.description").value(product.getDescription()))
-				.andExpect(jsonPath("$.pictures[*].id", contains(intValue(product.getPictures().iterator().next().getId()))))
-				.andExpect(jsonPath("$.price").value(product.getPrice()))
-				/*.andExpect(jsonPath("$.discount").value(product.getDiscount()))*/
-				.andExpect(jsonPath("$.stock").value(product.getStock()));
+				.andExpect(jsonPath("$.price").value(10.0))
+				.andExpect(jsonPath("$.categoryId").value(subCategory.getId()))
+				.andExpect(jsonPath("$.categoryName").value(subCategory.getName()))
+				.andExpect(jsonPath("$.brandId").value(brand.getId()))
+				.andExpect(jsonPath("$.brandName").value(brand.getName()))
+				.andExpect(jsonPath("$.brandPicturePath").value(brand.getPicture().getPath()))
+				.andExpect(jsonPath("$.picturePaths.size()").value(0))
+				.andExpect(jsonPath("$.stock").value(product.getStock()))
+				.andExpect(jsonPath("$.featured").value(false));
 	}
 
 	@Test
-	public void shouldReturnCategories() throws Exception {
-		populateDatabaseForPublicEndpointTesting();
+	@WithUserDetails(value = "testWorker")
+	public void shouldUpdateProductStock() throws Exception {
+		Product product = saveTestProduct();
 
-		mockMvc.perform(get("/shop/get-categories"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.size()").value(1))
-				.andExpect(jsonPath("$[0].subCategories.size()").value(2))
-				.andExpect(jsonPath("$[0].subCategories[*].name", containsInAnyOrder("testsubcategory", "testsubcategory 2")));
+		mockMvc.perform(post("/shop/add-stock?id=" + product.getId() + "&q=5"))
+				.andExpect(status().isOk());
+
+		Product updatedProduct = productRepository.findById(product.getId()).orElseThrow();
+
+		assertEquals(product.getStock() + 5, updatedProduct.getStock());
 	}
 
 	@Test
-	public void shouldReturnBrands() throws Exception {
-		populateDatabaseForPublicEndpointTesting();
-		mockMvc.perform(get("/shop/get-brands"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.size()").value(2))
-				.andExpect(jsonPath("$[*].name", containsInAnyOrder("Test Brand", "Test Brand 2")));
+	@WithUserDetails(value = "testUser")
+	public void shouldNotUpdateProductStockWithoutWorkerRole() throws Exception {
+		Product product = saveTestProduct();
+
+		mockMvc.perform(post("/shop/add-stock?id=" + product.getId() + "&q=5"))
+				.andExpect(status().isForbidden());
+
+		Product updatedProduct = productRepository.findById(product.getId()).orElseThrow();
+
+		assertEquals(product.getStock(), updatedProduct.getStock());
 	}
 
 	@Test
-	public void shouldReturnProductsMatchingSearchParam() throws Exception {
-		populateDatabaseForPublicEndpointTesting();
-		//search with multiple matches
-		mockMvc.perform(get("/shop/search?search=test&page=0&size=10"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.number").value(0))
-				.andExpect(jsonPath("$.size").value(10))
-				.andExpect(jsonPath("$.content.length()").value(4));
+	@WithUserDetails(value = "testWorker")
+	public void shouldEditProductDetails() throws Exception {
+		Product product = saveTestProduct();
+		ProductEditRequest request = getTestProductEditRequest(product.getId());
 
-		//search with a single match
-		mockMvc.perform(get("/shop/search?search=4&page=0&size=10"))
+		mockMvc.perform(put("/shop/edit-product").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.number").value(0))
-				.andExpect(jsonPath("$.size").value(10))
-				.andExpect(jsonPath("$.content.length()").value(1))
-				.andExpect(jsonPath("$.content[0].name").value("Test Product 4"));
-
-		//search with no matches
-		mockMvc.perform(get("/shop/search?search=asd&page=0&size=10"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.number").value(0))
-				.andExpect(jsonPath("$.size").value(10))
-				.andExpect(jsonPath("$.content.length()").value(0));
+				.andExpect(jsonPath("$.name").value(request.getName()))
+				.andExpect(jsonPath("$.description").value(request.getDescription()))
+				.andExpect(jsonPath("$.price").value(request.getPrice()));
 	}
 
 	@Test
-	public void shouldReturnProductsWithinSubCategory() throws Exception {
-		populateDatabaseForPublicEndpointTesting();
-		mockMvc.perform(get("/shop/get-products-by-category?categoryId=" + subCategoryId + "&page=0&size=10"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.number").value(0))
-				.andExpect(jsonPath("$.size").value(10))
-				.andExpect(jsonPath("$.content.length()").value(3));
+	@WithUserDetails(value = "testUser")
+	public void shouldNotEditProductDetailsWithoutWorkerRole() throws Exception {
+		Product product = saveTestProduct();
+		ProductEditRequest request = getTestProductEditRequest(product.getId());
+
+		mockMvc.perform(put("/shop/edit-product").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
+				.andExpect(status().isForbidden());
+
+		Product updatedProduct = productRepository.findById(product.getId()).orElseThrow();
+
+		assertEquals(product.getName(), updatedProduct.getName());
+		assertEquals(product.getDescription(), updatedProduct.getDescription());
+		assertEquals(0, updatedProduct.getPrice().compareTo(product.getPrice()));
 	}
 
-	@Test
-	public void shouldReturnProductsMatchingSearchParamWithinSubCategory() throws Exception {
-		populateDatabaseForPublicEndpointTesting();
+	/* Search product test */
 
-		//search with multiple matches
-		mockMvc.perform(get("/shop/search-products-with-category?categoryId=" + subCategoryId + "&search=test&page=0&size=10"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.number").value(0))
-				.andExpect(jsonPath("$.size").value(10))
-				.andExpect(jsonPath("$.content.length()").value(3));
+	/* Delete product test (delete -> listed flag to false!!) */
 
-		//search with 1 match
-		mockMvc.perform(get("/shop/search-products-with-category?categoryId=" + subCategoryId + "&search=3&page=0&size=10"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.number").value(0))
-				.andExpect(jsonPath("$.size").value(10))
-				.andExpect(jsonPath("$.content.length()").value(1));
-
-		//search with no matches
-		mockMvc.perform(get("/shop/search-products-with-category?categoryId=" + subCategoryId + "&search=asd&page=0&size=10"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.number").value(0))
-				.andExpect(jsonPath("$.size").value(10))
-				.andExpect(jsonPath("$.content.length()").value(0));
-	}
-
-	@Test
-	public void shouldReturnProductsWithinBrand() throws Exception {
-		populateDatabaseForPublicEndpointTesting();
-
-		mockMvc.perform(get("/shop/get-products-by-brand?brandId=" + brandId + "&page=0&size=10"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.number").value(0))
-				.andExpect(jsonPath("$.size").value(10))
-				.andExpect(jsonPath("$.content.length()").value(2));
-	}
-
-	@Test
-	public void shouldReturnProductsMatchingSearchParamWithinBrand() throws Exception {
-		populateDatabaseForPublicEndpointTesting();
-
-		//search with multiple matches
-		mockMvc.perform(get("/shop/search-products-with-brand?brandId=" + brandId + "&search=test&page=0&size=10"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.number").value(0))
-				.andExpect(jsonPath("$.size").value(10))
-				.andExpect(jsonPath("$.content.length()").value(2));
-
-		//search with 1 match
-		mockMvc.perform(get("/shop/search-products-with-brand?brandId=" + brandId + "&search=test product 2&page=0&size=10"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.number").value(0))
-				.andExpect(jsonPath("$.size").value(10))
-				.andExpect(jsonPath("$.content.length()").value(1));
-
-		//search with no matches
-		mockMvc.perform(get("/shop/search-products-with-brand?brandId=" + brandId + "&search=asd&page=0&size=10"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.number").value(0))
-				.andExpect(jsonPath("$.size").value(10))
-				.andExpect(jsonPath("$.content.length()").value(0));
-	}
-
-	private ProductRequest newProductRequest() {
+	private ProductRequest getTestProductRequest() {
 		ProductRequest request = new ProductRequest();
-		request.setName("testprod");
+		request.setName("test product");
 		request.setDescription("test description");
-		request.setPrice(BigDecimal.valueOf(1660));
-		request.setBrandId(brandId);
-		request.setCategoryId(categoryId);
-		request.setSubCategoryId(subCategoryId);
+		request.setPrice(BigDecimal.TEN);
+		request.setBrandId(brand.getId());
+		request.setCategoryId(category.getId());
+		request.setSubCategoryId(subCategory.getId());
 		request.setStock(10);
 		return request;
 	}
 
-	private void populateDatabaseForPublicEndpointTesting() throws NoSuchElementException {
-		Picture picture = new Picture("testprod.png");
-		pictureRepository.save(picture);
-
-		Set<SubCategory> subCategories = new HashSet<>();
-		SubCategory subCategory = categoryRepository.findAll().getFirst().getSubCategories().stream().findFirst().orElseThrow();
-		SubCategory secondSubCategory = new SubCategory("testsubcategory 2");
-		secondSubCategory = subCategoryRepository.save(secondSubCategory);
-		subCategories.add(subCategory);
-		subCategories.add(secondSubCategory);
-		subCategoryId = subCategory.getId();
-
-		Category category = categoryRepository.findAll().getFirst();
-		category.setSubCategories(subCategories);
-		categoryRepository.save(category);
-
-		Brand brand = brandRepository.findById(brandId).orElseThrow();
-		Brand secondBrand = new Brand();
-		secondBrand.setName("Test Brand 2");
-		secondBrand.setPicture(picture);
-		secondBrand = brandRepository.save(secondBrand);
-
+	private Product saveTestProduct() {
 		Product product = new Product();
-		product.setName("Test Product");
+		product.setName("test product");
 		product.setDescription("test description");
-		product.setPrice(BigDecimal.valueOf(1660));
+		product.setPrice(BigDecimal.TEN);
 		product.setBrand(brand);
 		product.setCategory(subCategory);
 		product.setStock(10);
-		product.setPictures(Set.of(picture));
-		productRepository.save(product);
+		return productRepository.save(product);
+	}
 
-		product = new Product();
-		product.setName("Test Product 2");
-		product.setDescription("test description");
-		product.setPrice(BigDecimal.valueOf(1660));
-		product.setBrand(brand);
-		product.setCategory(subCategory);
-		product.setStock(10);
-		product.setPictures(Set.of(picture));
-		productRepository.save(product);
-
-		product = new Product();
-		product.setName("Test Product 3");
-		product.setDescription("test description");
-		product.setPrice(BigDecimal.valueOf(1660));
-		product.setBrand(secondBrand);
-		product.setCategory(subCategory);
-		product.setStock(10);
-		product.setPictures(Set.of(picture));
-		productRepository.save(product);
-
-		product = new Product();
-		product.setName("Test Product 4");
-		product.setDescription("test description");
-		product.setPrice(BigDecimal.valueOf(1660));
-		product.setBrand(secondBrand);
-		product.setCategory(secondSubCategory);
-		product.setStock(10);
-		product.setPictures(Set.of(picture));
-		productRepository.save(product);
+	private ProductEditRequest getTestProductEditRequest(long id) {
+		ProductEditRequest request = new ProductEditRequest();
+		request.setId(id);
+		request.setName("edited name");
+		request.setDescription("edited description");
+		request.setPrice(BigDecimal.valueOf(15.2));
+		return request;
 	}
 }

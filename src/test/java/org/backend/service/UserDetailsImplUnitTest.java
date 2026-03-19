@@ -44,7 +44,7 @@ public class UserDetailsImplUnitTest {
 		assertEquals(user.getUsername(), userDetails.getUsername());
 		assertEquals(user.getPassword(), userDetails.getPassword());
 		assertEquals(user.getEmail(), userDetails.getEmail());
-		assertEquals(userDetails.getAuthorities().size(), 1);
+		assertEquals(1, userDetails.getAuthorities().size());
 		assertTrue(userDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList().contains("ROLE_USER"));
 	}
 
@@ -66,7 +66,7 @@ public class UserDetailsImplUnitTest {
 		userDetails = UserDetailsImpl.build(user);
 		Set<String> userDetailsAuthorities = userDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toSet());
 
-		assertEquals(user.getRoles().size(), 3);
+		assertEquals(3, user.getRoles().size());
 		assertTrue(userDetailsAuthorities.contains("ROLE_USER"));
 		assertTrue(userDetailsAuthorities.contains("ROLE_WORKER"));
 		assertTrue(userDetailsAuthorities.contains("ROLE_ADMIN"));

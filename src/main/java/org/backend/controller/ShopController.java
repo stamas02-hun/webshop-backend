@@ -82,7 +82,7 @@ public class ShopController {
 		return ResponseEntity.ok(productService.newProduct(productRequest));
 	}
 
-	@PostMapping("/edit-product")
+	@PutMapping("/edit-product")
 	@PreAuthorize("hasRole('ROLE_WORKER')")
 	public ResponseEntity<ProductDto> editProduct(@RequestBody ProductEditRequest productEditRequest) {
 		return ResponseEntity.ok(productService.editProduct(productEditRequest));
