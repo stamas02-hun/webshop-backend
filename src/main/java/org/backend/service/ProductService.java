@@ -31,7 +31,7 @@ public interface ProductService {
 
 	Page<ProductDto> searchProductsWithBrand(long brandId, String searchText, Pageable pageable);
 
-	void deleteProduct(long id);
+	String deleteProduct(long id);
 
 	ProductDto setProductsPictures(long productId, List<Long> pictureIds);
 

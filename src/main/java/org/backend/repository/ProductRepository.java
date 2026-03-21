@@ -20,6 +20,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 	@NonNull
 	Page<Product> findAll(@NonNull Pageable pageable);
 
+	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures")
+	Page<Product> findAllByListedTrue(Pageable pageable);
+
 	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
 	@NonNull
 	Optional<Product> findById(@NonNull Long id);
@@ -29,6 +32,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 		SELECT product
 		FROM Product product
 		WHERE LOWER(CONCAT(product.brand.name, ' ', product.name)) LIKE LOWER(CONCAT('%', :search, '%'))
+			AND product.listed = TRUE
 		ORDER BY CONCAT(product.brand.name, product.name)
 	""")
 	Page<Product> searchByBrandAndOrName(String search, Pageable pageable);
@@ -36,11 +40,15 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
 	Page<Product> findAllByCategory(SubCategory category, Pageable pageable);
 
+	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures")
+	Page<Product> findAllByCategoryAndListedTrue(SubCategory category, Pageable pageable);
+
 	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
 	@Query("""
 		SELECT product
 		FROM Product product
 		WHERE product.category.id = :categoryId AND LOWER(CONCAT(product.brand.name, ' ', product.name)) LIKE LOWER(CONCAT('%', :search, '%'))
+			AND product.listed = TRUE
 		ORDER BY CONCAT(product.brand.name, product.name)
 	""")
 	Page<Product> searchWithCategory(long categoryId, String search, Pageable pageable);
@@ -49,10 +57,15 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 	Page<Product> findAllByBrand_Id(Long brandId, Pageable pageable);
 
 	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
+	Page<Product> findAllByBrand_IdAndListedTrue(Long brandId, Pageable pageable);
+
+	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
 	@Query("""
 		SELECT product
 		FROM Product product
-		WHERE product.brand.id = :brandId AND LOWER(CONCAT(product.brand.name, ' ', product.name)) LIKE LOWER(CONCAT('%', :search, '%'))
+		WHERE product.brand.id = :brandId
+			AND LOWER(CONCAT(product.brand.name, ' ', product.name)) LIKE LOWER(CONCAT('%', :search, '%'))
+			AND product.listed = TRUE
 		ORDER BY product.name
 	""")
 	Page<Product> searchWithBrand(Long brandId, String search, Pageable pageable);

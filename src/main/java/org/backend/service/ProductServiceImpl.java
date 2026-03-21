@@ -27,7 +27,8 @@ public class ProductServiceImpl implements ProductService {
 
 	@Override
 	public Page<ProductDto> getAllProducts(Pageable pageable) {
-		Page<ProductDto> page = productRepository.findAll(pageable).map(ProductDto::new);
+		//Page<ProductDto> page = productRepository.findAll(pageable).map(ProductDto::new);
+		Page<ProductDto> page = productRepository.findAllByListedTrue(pageable).map(ProductDto::new);
 		return setDiscount(page);
 	}
 
@@ -77,7 +78,8 @@ public class ProductServiceImpl implements ProductService {
 	@Override
 	public Page<ProductDto> getProductsBySubCategory(long categoryId, Pageable pageable) {
 		SubCategory subCategory = subCategoryService.getSubCategoryById(categoryId);
-		Page<ProductDto> page = productRepository.findAllByCategory(subCategory, pageable).map(ProductDto::new);
+		//Page<ProductDto> page = productRepository.findAllByCategory(subCategory, pageable).map(ProductDto::new);
+		Page<ProductDto> page = productRepository.findAllByCategoryAndListedTrue(subCategory, pageable).map(ProductDto::new);
 		return setDiscount(page);
 	}
 
@@ -89,7 +91,8 @@ public class ProductServiceImpl implements ProductService {
 
 	@Override
 	public Page<ProductDto> getProductsByBrand(long brandId, Pageable pageable) {
-		Page<ProductDto> page = productRepository.findAllByBrand_Id(brandId, pageable).map(ProductDto::new);
+		//Page<ProductDto> page = productRepository.findAllByBrand_Id(brandId, pageable).map(ProductDto::new);
+		Page<ProductDto> page = productRepository.findAllByBrand_IdAndListedTrue(brandId, pageable).map(ProductDto::new);
 		return setDiscount(page);
 	}
 
@@ -100,9 +103,12 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	@Override
-	public void deleteProduct(long id) {
+	public String deleteProduct(long id) {
 		Product product = productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException("Product (ID=" + id + ") not found"));
-		productRepository.delete(product);
+		product.setListed(false);
+		product.setFeatured(false);
+		productRepository.save(product);
+		return String.format("Product '%s %s' deleted successfully!", product.getBrand().getName(), product.getName());
 	}
 
 	@Override

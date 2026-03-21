@@ -55,4 +55,6 @@ public class Product {
 	private int stock;
 
 	private boolean featured;
+
+	private boolean listed;
 }
