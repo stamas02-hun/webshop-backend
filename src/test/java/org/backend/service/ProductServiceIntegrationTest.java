@@ -22,6 +22,7 @@ import java.math.BigDecimal;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -251,9 +252,55 @@ public class ProductServiceIntegrationTest {
 		assertEquals(0, updatedProduct.getPrice().compareTo(product.getPrice()));
 	}
 
-	/* Search product test */
+	@Test
+	@WithUserDetails(value = "testWorker")
+	public void shouldToggleProductFeaturedState() throws Exception {
+		Product product = saveTestProduct();
 
-	/* Delete product test (delete -> listed flag to false!!) */
+		mockMvc.perform(put("/shop/toggle-featured?productId=" + product.getId()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.featured").value(true));
+
+		mockMvc.perform(put("/shop/toggle-featured?productId=" + product.getId()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.featured").value(false));
+	}
+
+	@Test
+	@WithUserDetails(value = "testUser")
+	public void shouldNotToggleProductFeaturedStateWithoutWorkerRole() throws Exception {
+		Product product = saveTestProduct();
+
+		mockMvc.perform(put("/shop/toggle-featured?productId=" + product.getId()))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	@WithUserDetails(value = "testWorker")
+	public void shouldDeleteProduct() throws Exception {
+		Product product = saveTestProduct();
+
+		mockMvc.perform(put("/shop/toggle-featured?productId=" + product.getId()));
+
+		mockMvc.perform(delete("/shop/delete-product?productId=" + product.getId()))
+				.andExpect(status().isOk());
+
+		Product updatedProduct = productRepository.findById(product.getId()).orElseThrow();
+
+		assertFalse(updatedProduct.isListed());
+		assertFalse(updatedProduct.isFeatured());
+	}
+
+	@Test
+	@WithUserDetails(value = "testUser")
+	public void shouldNotDeleteProductWithoutWorkerRole() throws Exception {
+		Product product = saveTestProduct();
+
+		mockMvc.perform(delete("/shop/delete-product?productId=" + product.getId()))
+				.andExpect(status().isForbidden());
+	}
+
+	/* Search product test */
 
 	private ProductRequest getTestProductRequest() {
 		ProductRequest request = new ProductRequest();

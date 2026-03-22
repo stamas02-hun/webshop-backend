@@ -56,5 +56,5 @@ public class Product {
 
 	private boolean featured;
 
-	private boolean listed;
+	private boolean listed = true;
 }
