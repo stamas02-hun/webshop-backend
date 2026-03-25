@@ -21,15 +21,7 @@ public interface ProductService {
 
 	ProductDto editProduct(ProductEditRequest productEditRequest);
 
-	Page<ProductDto> searchProducts(String searchText, Pageable pageable);
-
-	Page<ProductDto> getProductsBySubCategory(long categoryId, Pageable pageable);
-
-	Page<ProductDto> searchProductsWithCategory(long categoryId, String searchText, Pageable pageable);
-
-	Page<ProductDto> getProductsByBrand(long brandId, Pageable pageable);
-
-	Page<ProductDto> searchProductsWithBrand(long brandId, String searchText, Pageable pageable);
+	Page<ProductDto> search(Long categoryId, Long brandId, String search, Boolean featured, Pageable pageable);
 
 	String deleteProduct(long id);
 

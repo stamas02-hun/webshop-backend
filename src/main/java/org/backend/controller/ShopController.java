@@ -6,18 +6,14 @@ import org.backend.model.Category;
 import org.backend.payload.request.ProductEditRequest;
 import org.backend.payload.request.ProductRequest;
 import org.backend.payload.response.ProductDto;
-import org.backend.payload.response.Response;
 import org.backend.service.BrandService;
 import org.backend.service.CategoryService;
 import org.backend.service.ProductService;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -36,6 +32,11 @@ public class ShopController {
 		return ResponseEntity.ok(productService.getAllProducts(PageRequest.of(page, size)));
 	}
 
+	@GetMapping("/products")
+	public ResponseEntity<Page<ProductDto>> searchProducts(@RequestParam(required = false) Long categoryId, @RequestParam(required = false) Long brandId, @RequestParam(required = false) String search, @RequestParam(required = false) Boolean featured, @RequestParam int page, @RequestParam int size) {
+		return ResponseEntity.ok(productService.search(categoryId, brandId, search, featured, PageRequest.of(page, size)));
+	}
+
 	@GetMapping("/product")
 	public ResponseEntity<ProductDto> getProductById(@RequestParam long id) {
 		return ResponseEntity.ok(productService.getProductDtoById(id));
@@ -49,31 +50,6 @@ public class ShopController {
 	@GetMapping("/get-brands")
 	public ResponseEntity<List<Brand>> getAllBrands() {
 		return ResponseEntity.ok(brandService.findAll());
-	}
-
-	@GetMapping("/search")
-	public ResponseEntity<Page<ProductDto>> getProductsBySearch(@RequestParam String search, @RequestParam int page, @RequestParam int size) {
-		return ResponseEntity.ok(productService.searchProducts(search, PageRequest.of(page, size)));
-	}
-
-	@GetMapping("/get-products-by-category")
-	public ResponseEntity<Page<ProductDto>> getProductsByCategory(@RequestParam long categoryId, @RequestParam int page, @RequestParam int size) {
-		return ResponseEntity.ok(productService.getProductsBySubCategory(categoryId, PageRequest.of(page, size)));
-	}
-
-	@GetMapping("/search-products-with-category")
-	public ResponseEntity<Page<ProductDto>> searchProductsWithCategory(@RequestParam long categoryId, @RequestParam String search, @RequestParam int page, @RequestParam int size) {
-		return ResponseEntity.ok(productService.searchProductsWithCategory(categoryId, search, PageRequest.of(page, size)));
-	}
-
-	@GetMapping("/get-products-by-brand")
-	public ResponseEntity<Page<ProductDto>> getProductsByBrand(@RequestParam long brandId, @RequestParam int page, @RequestParam int size) {
-		return ResponseEntity.ok(productService.getProductsByBrand(brandId, PageRequest.of(page, size)));
-	}
-
-	@GetMapping("/search-products-with-brand")
-	public ResponseEntity<Page<ProductDto>> searchProductsWithBrand(@RequestParam long brandId, @RequestParam String search, @RequestParam int page, @RequestParam int size) {
-		return ResponseEntity.ok(productService.searchProductsWithBrand(brandId, search, PageRequest.of(page, size)));
 	}
 
 	@PostMapping("/new-product")

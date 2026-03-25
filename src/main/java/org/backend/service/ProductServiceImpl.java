@@ -70,35 +70,8 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	@Override
-	public Page<ProductDto> searchProducts(String searchText, Pageable pageable) {
-		Page<ProductDto> page = productRepository.searchByBrandAndOrName(searchText, pageable).map(ProductDto::new);
-		return setDiscount(page);
-	}
-
-	@Override
-	public Page<ProductDto> getProductsBySubCategory(long categoryId, Pageable pageable) {
-		SubCategory subCategory = subCategoryService.getSubCategoryById(categoryId);
-		//Page<ProductDto> page = productRepository.findAllByCategory(subCategory, pageable).map(ProductDto::new);
-		Page<ProductDto> page = productRepository.findAllByCategoryAndListedTrue(subCategory, pageable).map(ProductDto::new);
-		return setDiscount(page);
-	}
-
-	@Override
-	public Page<ProductDto> searchProductsWithCategory(long categoryId, String searchText, Pageable pageable) {
-		Page<ProductDto> page = productRepository.searchWithCategory(categoryId, searchText, pageable).map(ProductDto::new);
-		return setDiscount(page);
-	}
-
-	@Override
-	public Page<ProductDto> getProductsByBrand(long brandId, Pageable pageable) {
-		//Page<ProductDto> page = productRepository.findAllByBrand_Id(brandId, pageable).map(ProductDto::new);
-		Page<ProductDto> page = productRepository.findAllByBrand_IdAndListedTrue(brandId, pageable).map(ProductDto::new);
-		return setDiscount(page);
-	}
-
-	@Override
-	public Page<ProductDto> searchProductsWithBrand(long brandId, String searchText, Pageable pageable) {
-		Page<ProductDto> page = productRepository.searchWithBrand(brandId, searchText, pageable).map(ProductDto::new);
+	public Page<ProductDto> search(Long categoryId, Long brandId, String search, Boolean featured, Pageable pageable) {
+		Page<ProductDto> page = productRepository.search(categoryId, brandId, search, featured, pageable).map(ProductDto::new);
 		return setDiscount(page);
 	}
 

@@ -65,8 +65,6 @@ public class ProductServiceIntegrationTest {
 	private Brand brand = new Brand();
 	private Category category = new Category();
 	private SubCategory subCategory;
-	private User testUser;
-	private User testWorker;
 
 	@BeforeAll
 	void setup() {
@@ -99,14 +97,14 @@ public class ProductServiceIntegrationTest {
 		Role userRole = roleRepository.findByRole(ERole.ROLE_USER).orElseThrow();
 		Role workerRole = roleRepository.findByRole(ERole.ROLE_WORKER).orElseThrow();
 
-		testUser = new User();
+		User testUser = new User();
 		testUser.setUsername("testUser");
 		testUser.setPassword("123456");
 		testUser.setEmail("testuser@mail.com");
 		testUser.setRoles(Set.of(userRole));
 		testUser = userRepository.save(testUser);
 
-		testWorker = new User();
+		User testWorker = new User();
 		testWorker.setUsername("testWorker");
 		testWorker.setPassword("123456");
 		testWorker.setEmail("testworker@mail.com");
@@ -194,7 +192,7 @@ public class ProductServiceIntegrationTest {
 				.andExpect(jsonPath("$.brandPicturePath").value(brand.getPicture().getPath()))
 				.andExpect(jsonPath("$.picturePaths.size()").value(0))
 				.andExpect(jsonPath("$.stock").value(product.getStock()))
-				.andExpect(jsonPath("$.featured").value(false));
+				.andExpect(jsonPath("$.featured").value(product.isFeatured()));
 	}
 
 	@Test
@@ -259,11 +257,11 @@ public class ProductServiceIntegrationTest {
 
 		mockMvc.perform(put("/shop/toggle-featured?productId=" + product.getId()))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.featured").value(true));
+				.andExpect(jsonPath("$.featured").value(!product.isFeatured()));
 
 		mockMvc.perform(put("/shop/toggle-featured?productId=" + product.getId()))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.featured").value(false));
+				.andExpect(jsonPath("$.featured").value(product.isFeatured()));
 	}
 
 	@Test
@@ -300,7 +298,123 @@ public class ProductServiceIntegrationTest {
 				.andExpect(status().isForbidden());
 	}
 
-	/* Search product test */
+	@Test
+	public void shouldFindProductsMatchingSearchParams() throws Exception {
+		// saving new brand to DB
+		Brand newBrand = new Brand();
+		newBrand.setName("New Brand");
+		newBrand.setPicture(picture);
+		newBrand = brandRepository.save(newBrand);
+
+		// saving new sub category to DB
+		SubCategory newSubCategory = subCategoryRepository.save(new SubCategory("New SubCategory"));
+		category.setSubCategories(Set.of(subCategory, newSubCategory));
+		categoryRepository.save(category);
+
+		// saving two different products to DB
+		Product product = saveTestProduct();
+		Product product2 = saveTestProduct("New Product", newSubCategory, newBrand, false);
+
+		// listing products with empty search param should return both products
+		mockMvc.perform(get("/shop/products?search=&page=0&size=10"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(2));
+
+		// listing products with search matching both products
+		mockMvc.perform(get("/shop/products?search=product&page=0&size=10"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(2));
+
+		// listing products with search matching one product
+		mockMvc.perform(get(String.format("/shop/products?search=%s&page=0&size=10", product.getName().split(" ")[0])))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(1))
+				.andExpect(jsonPath("$.content[0].name").value(product.getName()))
+				.andExpect(jsonPath("$.content[0].description").value(product.getDescription()))
+				.andExpect(jsonPath("$.content[0].brandId").value(product.getBrand().getId()))
+				.andExpect(jsonPath("$.content[0].brandName").value(product.getBrand().getName()))
+				.andExpect(jsonPath("$.content[0].categoryId").value(product.getCategory().getId()))
+				.andExpect(jsonPath("$.content[0].categoryName").value(product.getCategory().getName()))
+				.andExpect(jsonPath("$.content[0].stock").value(product.getStock()))
+				.andExpect(jsonPath("$.content[0].price").value(product.getPrice().doubleValue()))
+				.andExpect(jsonPath("$.content[0].featured").value(product.isFeatured()));
+
+		// listing products with brand ID matching 1 product
+		mockMvc.perform(get(String.format("/shop/products?search=&brandId=%d&page=0&size=10", product.getBrand().getId())))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(1))
+				.andExpect(jsonPath("$.content[0].name").value(product.getName()))
+				.andExpect(jsonPath("$.content[0].description").value(product.getDescription()))
+				.andExpect(jsonPath("$.content[0].brandId").value(product.getBrand().getId()))
+				.andExpect(jsonPath("$.content[0].brandName").value(product.getBrand().getName()))
+				.andExpect(jsonPath("$.content[0].categoryId").value(product.getCategory().getId()))
+				.andExpect(jsonPath("$.content[0].categoryName").value(product.getCategory().getName()))
+				.andExpect(jsonPath("$.content[0].stock").value(product.getStock()))
+				.andExpect(jsonPath("$.content[0].price").value(product.getPrice().doubleValue()))
+				.andExpect(jsonPath("$.content[0].featured").value(product.isFeatured()));
+
+		// listing products with brand ID matching no product
+		mockMvc.perform(get("/shop/products?search=&brandId=0&page=0&size=10"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(0));
+
+		// listing products with category ID matching 1 product
+		mockMvc.perform(get(String.format("/shop/products?search=&categoryId=%d&page=0&size=10", product.getCategory().getId())))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(1))
+				.andExpect(jsonPath("$.content[0].name").value(product.getName()))
+				.andExpect(jsonPath("$.content[0].description").value(product.getDescription()))
+				.andExpect(jsonPath("$.content[0].brandId").value(product.getBrand().getId()))
+				.andExpect(jsonPath("$.content[0].brandName").value(product.getBrand().getName()))
+				.andExpect(jsonPath("$.content[0].categoryId").value(product.getCategory().getId()))
+				.andExpect(jsonPath("$.content[0].categoryName").value(product.getCategory().getName()))
+				.andExpect(jsonPath("$.content[0].stock").value(product.getStock()))
+				.andExpect(jsonPath("$.content[0].price").value(product.getPrice().doubleValue()))
+				.andExpect(jsonPath("$.content[0].featured").value(product.isFeatured()));
+
+		// listing products with category ID matching no product
+		mockMvc.perform(get("/shop/products?search=&categoryId=0&page=0&size=10"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(0));
+
+		// listing products with brand ID & category ID matching 1 product
+		mockMvc.perform(get(String.format("/shop/products?search=&brandId=%d&categoryId=%d&page=0&size=10", product.getBrand().getId(), product.getCategory().getId())))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(1))
+				.andExpect(jsonPath("$.content[0].name").value(product.getName()))
+				.andExpect(jsonPath("$.content[0].description").value(product.getDescription()))
+				.andExpect(jsonPath("$.content[0].brandId").value(product.getBrand().getId()))
+				.andExpect(jsonPath("$.content[0].brandName").value(product.getBrand().getName()))
+				.andExpect(jsonPath("$.content[0].categoryId").value(product.getCategory().getId()))
+				.andExpect(jsonPath("$.content[0].categoryName").value(product.getCategory().getName()))
+				.andExpect(jsonPath("$.content[0].stock").value(product.getStock()))
+				.andExpect(jsonPath("$.content[0].price").value(product.getPrice().doubleValue()))
+				.andExpect(jsonPath("$.content[0].featured").value(product.isFeatured()));
+
+		// listing products with brand ID & category ID matching no product
+		mockMvc.perform(get("/shop/products?search=&brandId=0&categoryId=0&page=0&size=10"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(0));
+
+		// listing products with brand ID, category ID & name matching 1 product
+		mockMvc.perform(get(String.format("/shop/products?search=%s&categoryId=%d&brandId=%d&page=0&size=10", product.getName(), product.getCategory().getId(), product.getBrand().getId())))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(1))
+				.andExpect(jsonPath("$.content[0].name").value(product.getName()))
+				.andExpect(jsonPath("$.content[0].description").value(product.getDescription()))
+				.andExpect(jsonPath("$.content[0].brandId").value(product.getBrand().getId()))
+				.andExpect(jsonPath("$.content[0].brandName").value(product.getBrand().getName()))
+				.andExpect(jsonPath("$.content[0].categoryId").value(product.getCategory().getId()))
+				.andExpect(jsonPath("$.content[0].categoryName").value(product.getCategory().getName()))
+				.andExpect(jsonPath("$.content[0].stock").value(product.getStock()))
+				.andExpect(jsonPath("$.content[0].price").value(product.getPrice().doubleValue()))
+				.andExpect(jsonPath("$.content[0].featured").value(product.isFeatured()));
+
+		// listing products with brand ID, category ID & name matching no product
+		mockMvc.perform(get("/shop/products?search=asd&categoryId=0&brandId=0&page=0&size=10"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(0));
+	}
 
 	private ProductRequest getTestProductRequest() {
 		ProductRequest request = new ProductRequest();
@@ -322,6 +436,19 @@ public class ProductServiceIntegrationTest {
 		product.setBrand(brand);
 		product.setCategory(subCategory);
 		product.setStock(10);
+		product.setFeatured(true);
+		return productRepository.save(product);
+	}
+
+	private Product saveTestProduct(String n, SubCategory s, Brand b, boolean featured) {
+		Product product = new Product();
+		product.setName(n);
+		product.setDescription("test description");
+		product.setPrice(BigDecimal.TEN);
+		product.setBrand(b);
+		product.setCategory(s);
+		product.setStock(10);
+		product.setFeatured(featured);
 		return productRepository.save(product);
 	}
 
