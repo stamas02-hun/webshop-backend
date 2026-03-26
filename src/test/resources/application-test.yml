@@ -15,9 +15,9 @@ spring:
   jpa:
     properties:
       hibernate:
-        ddl-auto: false
-        format_sql: true
-    show-sql: true
+        format_sql: false
+        show_sql: false
+    show-sql: false
 
 server:
   error:
@@ -25,10 +25,12 @@ server:
 
 logging:
   level:
+    root: WARN
     org:
       hibernate:
-        sql: DEBUG
-        type: TRACE
+        SQL: OFF
+        jdbc:
+          bind: OFF
 
 webshop:
   app:

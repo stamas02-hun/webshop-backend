@@ -23,6 +23,7 @@ public class CartController {
         return cartService.addProductToCart(userId, productId, quantity);
     }
 
+	// remove
     @PutMapping("/update")
     public CartDto updateItemQuantity(@RequestParam Long userId, @RequestParam Long productId, @RequestParam Integer quantity) {
         return cartService.updateProductQuantity(userId, productId, quantity);

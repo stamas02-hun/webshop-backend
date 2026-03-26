@@ -1,6 +1,7 @@
 package org.backend.service;
 
 import lombok.RequiredArgsConstructor;
+import org.backend.exception.InsufficientStockException;
 import org.backend.exception.ProductNotFoundException;
 import org.backend.exception.UserNotFoundException;
 import org.backend.model.Cart;
@@ -52,15 +53,21 @@ public class CartServiceImpl implements CartService {
         Cart cart = getCart(userId);
         Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException("Product not found"));
         CartItem cartItem = cartItemRepository.findByCartIdAndProductId(cart.getId(), productId).orElseGet(() -> {
+			if (quantity > product.getStock()) {
+				throw new InsufficientStockException("Insufficient stock for product " + product.getName());
+			}
             CartItem newCartItem = new CartItem();
             newCartItem.setCart(cart);
             newCartItem.setProduct(product);
             newCartItem.setQuantity(0);
             return newCartItem;
         });
-        cartItem.setQuantity(cartItem.getQuantity() + quantity);
-        cartItemRepository.save(cartItem);
-
+		if (cartItem.getQuantity() + quantity < product.getStock()) {
+			cartItem.setQuantity(cartItem.getQuantity() + quantity);
+			cartItemRepository.save(cartItem);
+		} else {
+			throw new InsufficientStockException("Insufficient stock for product " + product.getName());
+		}
         return getUserCart(userId);
     }
 
