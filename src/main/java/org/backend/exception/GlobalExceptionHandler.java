@@ -102,6 +102,12 @@ public class GlobalExceptionHandler {
 		return new ResponseEntity<>(new RegisterResponse("Unknown error!", null), HttpStatus.BAD_REQUEST);
 	}
 
+	@ExceptionHandler(InvalidQuantityException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	private ResponseEntity<String> handleInvalidQuantityException(InvalidQuantityException e, HttpServletRequest request) {
+		return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+	}
+
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	private ResponseEntity<RegisterResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException e, HttpServletRequest request) {

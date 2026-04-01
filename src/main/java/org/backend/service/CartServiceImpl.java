@@ -2,6 +2,7 @@ package org.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.backend.exception.InsufficientStockException;
+import org.backend.exception.InvalidQuantityException;
 import org.backend.exception.ProductNotFoundException;
 import org.backend.exception.UserNotFoundException;
 import org.backend.model.Cart;
@@ -84,7 +85,8 @@ public class CartServiceImpl implements CartService {
     @Override
     public CartDto removeProductFromCart(Long userId, Long productId) {
         Cart cart = getCart(userId);
-        cartItemRepository.findByCartIdAndProductId(cart.getId(), productId).ifPresent(cartItemRepository::delete);
+		CartItem item = cartItemRepository.findByCartIdAndProductId(cart.getId(), productId).orElseThrow(() -> new ProductNotFoundException("Can't find specified cart item!"));
+		cartItemRepository.delete(item);
 
         return getUserCart(userId);
     }
@@ -116,6 +118,15 @@ public class CartServiceImpl implements CartService {
 				cartItem.setCart(cart);
 				cartItem.setProduct(productMap.get(dto.getProduct().getId()));
 				cartItem.setQuantity(0);
+			}
+
+			int newQuantity = cartItem.getQuantity() + dto.getQuantity();
+
+			if (dto.getQuantity() <= 0) {
+				throw new InvalidQuantityException(String.format("Provided quantity (%d) is invalid for product: %s", dto.getQuantity(), dto.getProduct().getName()));
+			}
+			if (newQuantity > productMap.get(dto.getProduct().getId()).getStock()) {
+				throw new InsufficientStockException("Insufficient stock for product " + dto.getProduct().getName());
 			}
 
 			cartItem.setQuantity(cartItem.getQuantity() + dto.getQuantity());
