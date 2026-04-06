@@ -48,11 +48,11 @@ public class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler(ProductNotFoundException.class)
-	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	@ResponseStatus(HttpStatus.NOT_FOUND)
 	private ResponseEntity<String> handleProductNotFoundException(ProductNotFoundException e, HttpServletRequest request) {
 		String errorMessage = "@" + request.getRequestURI() + " - " + e.getMessage();
 		log.error(errorMessage);
-		return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+		return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
 	}
 
 	@ExceptionHandler(PictureNotFoundException.class)
@@ -134,6 +134,12 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(EmailAlreadyRegisteredException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	private ResponseEntity<String> handleEmailAlreadyRegisteredException(EmailAlreadyRegisteredException e, HttpServletRequest request) {
+		return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+	}
+
+	@ExceptionHandler(InvalidParameterException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	private ResponseEntity<String> handleInvalidParameterException(InvalidParameterException e, HttpServletRequest request) {
 		return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
 	}
 }

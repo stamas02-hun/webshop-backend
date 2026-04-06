@@ -1,6 +1,7 @@
 package org.backend.service;
 
 import lombok.RequiredArgsConstructor;
+import org.backend.exception.InvalidParameterException;
 import org.backend.exception.ProductNotFoundException;
 import org.backend.model.*;
 import org.backend.payload.request.ProductEditRequest;
@@ -87,6 +88,7 @@ public class ProductServiceImpl implements ProductService {
 	@Override
 	public ProductDto setProductsPictures(long productId, List<Long> pictureIds) {
 		Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException("Product (ID=" + productId + ") not found"));
+		if (pictureIds.isEmpty()) throw new InvalidParameterException("No pictures uploaded!");
 
 		Set<Picture> newPictures = new HashSet<>();
 		for (Long pictureId : pictureIds) {

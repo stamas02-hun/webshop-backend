@@ -142,7 +142,7 @@ public class CartServiceIntegrationTest {
 	@WithUserDetails(value = "testUser")
 	public void shouldNotAddInvalidProductToUserCart() throws Exception {
 		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=9999&quantity=1", user.getId())))
-				.andExpect(status().isBadRequest());
+				.andExpect(status().isNotFound());
 	}
 
 	@Test
@@ -261,10 +261,10 @@ public class CartServiceIntegrationTest {
 	@WithUserDetails(value = "testUser")
 	public void shouldNotRemoveProductFromUserCartIfNotFound() throws Exception {
 		mockMvc.perform(delete(String.format("/cart/remove?userId=%d&productId=%d", user.getId(), product.getId())))
-				.andExpect(status().isBadRequest());
+				.andExpect(status().isNotFound());
 
 		mockMvc.perform(delete(String.format("/cart/remove?userId=%d&productId=9999", user.getId())))
-				.andExpect(status().isBadRequest());
+				.andExpect(status().isNotFound());
 	}
 
 	@Test
