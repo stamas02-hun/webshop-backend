@@ -3,6 +3,7 @@ package org.backend.service;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.backend.exception.InsufficientStockException;
+import org.backend.exception.OrderNotFoundException;
 import org.backend.model.*;
 import org.backend.payload.request.OrderRequest;
 import org.backend.payload.response.CheckoutResponse;
@@ -87,7 +88,7 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	@Transactional
 	public OrderResponse handlePayment(long orderId) {
-		Order order = orderRepository.findById(orderId).orElseThrow();
+		Order order = orderRepository.findById(orderId).orElseThrow(() -> new OrderNotFoundException("Cannot find order with ID: " + orderId));
 		if (order.getState() != EOrderState.AWAITING_PAYMENT) return orderToOrderResponse(order);
 
 		Payment payment = mockPaymentService.processPayment(order);
@@ -123,7 +124,7 @@ public class OrderServiceImpl implements OrderService {
 
 	@Override
 	public List<OrderResponse> postOrder(long orderId) {
-		Order order = orderRepository.findById(orderId).orElseThrow();
+		Order order = orderRepository.findById(orderId).orElseThrow(() -> new OrderNotFoundException("Cannot find order with ID: " + orderId));
 		order.setState(EOrderState.SHIPPED);
 		order.setCompletedAt(OffsetDateTime.now(ZoneId.of("Europe/Budapest")));
 		orderRepository.save(order);

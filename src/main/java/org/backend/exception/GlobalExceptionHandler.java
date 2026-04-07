@@ -142,4 +142,10 @@ public class GlobalExceptionHandler {
 	private ResponseEntity<String> handleInvalidParameterException(InvalidParameterException e, HttpServletRequest request) {
 		return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
 	}
+
+	@ExceptionHandler(OrderNotFoundException.class)
+	@ResponseStatus(HttpStatus.NOT_FOUND)
+	private ResponseEntity<String> handleOrderNotFoundException(OrderNotFoundException e, HttpServletRequest request) {
+		return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+	}
 }
