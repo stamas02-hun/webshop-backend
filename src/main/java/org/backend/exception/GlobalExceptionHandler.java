@@ -39,9 +39,9 @@ public class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler(UserNotFoundException.class)
-	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	@ResponseStatus(HttpStatus.NOT_FOUND)
 	private Response handleUserNotFoundException(UserNotFoundException e, HttpServletRequest request) {
-		Response response = new Response(HttpStatus.BAD_REQUEST, e.getMessage());
+		Response response = new Response(HttpStatus.NOT_FOUND, e.getMessage());
 		String errorMessage = "@" + request.getRequestURI() + " - " + e.getMessage();
 		log.error(errorMessage);
 		return response;

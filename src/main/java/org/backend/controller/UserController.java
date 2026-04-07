@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.backend.model.ERole;
 import org.backend.model.User;
 import org.backend.payload.response.Response;
+import org.backend.service.UserService;
 import org.backend.service.UserServiceImpl;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -17,7 +18,8 @@ import java.util.List;
 @RequestMapping("/users")
 @RequiredArgsConstructor
 public class UserController {
-	private final UserServiceImpl userService;
+	//private final UserServiceImpl userService;
+	private final UserService userService;
 
 	@GetMapping("/all")
 	@PreAuthorize("hasRole('ROLE_ADMIN')")
