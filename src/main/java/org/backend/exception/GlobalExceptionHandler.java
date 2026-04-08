@@ -148,4 +148,10 @@ public class GlobalExceptionHandler {
 	private ResponseEntity<String> handleOrderNotFoundException(OrderNotFoundException e, HttpServletRequest request) {
 		return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
 	}
+
+	@ExceptionHandler(CookieNotFoundException.class)
+	@ResponseStatus(HttpStatus.NOT_FOUND)
+	private ResponseEntity<String> handleCookieNotFoundException(CookieNotFoundException e, HttpServletRequest request) {
+		return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+	}
 }

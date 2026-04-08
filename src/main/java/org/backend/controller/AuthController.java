@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.backend.exception.CookieNotFoundException;
 import org.backend.model.Address;
 import org.backend.model.ERole;
 import org.backend.payload.request.LoginRequest;
@@ -72,7 +73,8 @@ public class AuthController {
 
 	@PostMapping("/refresh")
 	public ResponseEntity<?> refresh(HttpServletRequest request, HttpServletResponse response) {
-		String refreshToken = Arrays.stream(request.getCookies()).filter(c -> c.getName().equals("refreshToken")).findFirst().map(Cookie::getValue).orElseThrow(() -> new RuntimeException("Refresh token not found"));
+		if (request.getCookies() == null) throw new CookieNotFoundException("Missing cookies");
+		String refreshToken = Arrays.stream(request.getCookies()).filter(c -> c.getName().equals("refreshToken")).findFirst().map(Cookie::getValue).orElseThrow(() -> new CookieNotFoundException("Refresh token not found"));
 
 		if (!jwtUtils.validateToken(refreshToken)) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
