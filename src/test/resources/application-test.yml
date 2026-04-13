@@ -34,6 +34,6 @@ logging:
 
 webshop:
   app:
-    jwtSecret: 012345678901234567890132456789TestSecret
+    jwtSecret: 0123456789012345678901324567890123456789TestSecret
     jwtExpMs: 36000000
     jwtRefreshExpMs: 360000000

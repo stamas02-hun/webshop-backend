@@ -486,10 +486,7 @@ public class AuthControllerTest {
 	}
 
 	private LoginRequest createLoginRequest() {
-		LoginRequest loginRequest = new LoginRequest();
-		loginRequest.setUsername("testuser");
-		loginRequest.setPassword("password");
-		return loginRequest;
+		return new LoginRequest("testuser", "password");
 	}
 
 	private RegisterRequest createRegisterRequest() {
