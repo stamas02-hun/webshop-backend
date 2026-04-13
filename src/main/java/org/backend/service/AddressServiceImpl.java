@@ -1,6 +1,7 @@
 package org.backend.service;
 
 import lombok.RequiredArgsConstructor;
+import org.backend.exception.AddressNotFoundException;
 import org.backend.model.Address;
 import org.backend.model.User;
 import org.backend.payload.request.UserAddressRequest;
@@ -38,7 +39,7 @@ public class AddressServiceImpl implements AddressService {
 	@Override
 	public Set<Address> deleteUserAddress(long userId, long addressId) {
 		User user = userService.getUser(userId);
-		Address address = addressRepository.findById(addressId).orElseThrow();
+		Address address = addressRepository.findById(addressId).orElseThrow(() -> new AddressNotFoundException(String.format("Address (ID=%d) not found", addressId)));
 		user.getAddresses().remove(address);
 		userService.updateUser(user);
 		return user.getAddresses();

@@ -147,7 +147,7 @@ public class UserServiceIntegrationTest {
 		assertNull(updatedUser, "User should be deleted");
 
 		//Call should fail if no user exists by provided ID
-		mockMvc.perform(delete("/users/delete?id=" + user.getId())).andExpect(status().isBadRequest());
+		mockMvc.perform(delete("/users/delete?id=" + user.getId())).andExpect(status().isNotFound());
 	}
 
 	@Test

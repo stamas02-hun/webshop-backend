@@ -2,11 +2,13 @@ package org.backend.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
-import org.backend.exception.EmailAlreadyRegisteredException;
-import org.backend.exception.GlobalExceptionHandler;
-import org.backend.exception.UsernameAlreadyRegisteredException;
+import org.backend.exception.*;
+import org.backend.model.Address;
 import org.backend.payload.request.LoginRequest;
+import org.backend.payload.request.PasswordEditRequest;
 import org.backend.payload.request.RegisterRequest;
+import org.backend.payload.request.UserAddressRequest;
+import org.backend.payload.response.Response;
 import org.backend.payload.response.UserDTO;
 import org.backend.security.jwt.JwtUtils;
 import org.backend.service.AddressService;
@@ -19,22 +21,25 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultMatcher;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.lang.reflect.Field;
+import java.util.HashSet;
 import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -248,12 +253,227 @@ public class AuthControllerTest {
 				.andExpect(status().isBadRequest());
 	}
 
-	/*
-	* POST /auth/edit-password
-	* GET /auth/get-addresses
-	* POST /auth/new-address
-	* DELETE /auth/delete-address
-	* */
+	@Test
+	public void shouldEditPassword() throws Exception {
+		PasswordEditRequest request = createPasswordEditRequest();
+
+		when(userService.editPassword(any(PasswordEditRequest.class))).thenReturn(new Response(HttpStatus.OK, "Password changed successfully"));
+
+		mockMvc.perform(post("/auth/edit-password")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(mapper.writeValueAsString(request))
+		)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$").value("Password changed successfully"));
+	}
+
+	@Test
+	public void shouldNotEditPasswordIfPasswordIsInvalid() throws Exception {
+		PasswordEditRequest request = createPasswordEditRequest();
+
+		when(userService.editPassword(any(PasswordEditRequest.class))).thenReturn(new Response(HttpStatus.UNAUTHORIZED, "Invalid password"));
+
+		mockMvc.perform(post("/auth/edit-password")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(mapper.writeValueAsString(request))
+		)
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$").value("Invalid password"));
+	}
+
+	@Test
+	public void shouldNotEditPasswordIfRequestBodyIsMissing() throws Exception {
+		mockMvc.perform(post("/auth/edit-password"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	public void shouldNotEditPasswordIfRequestBodyIsInvalid() throws Exception {
+		PasswordEditRequest request = createInvalidPasswordEditRequest();
+
+		mockMvc.perform(post("/auth/edit-password")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(mapper.writeValueAsString(request))
+		)
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("Missing user ID"))
+				.andExpect(jsonPath("$.field").value("userIdInput"));
+	}
+
+	@Test
+	public void shouldGetUserAddresses() throws Exception {
+		Set<Address> addresses = createAddresses();
+
+		when(addressService.getUserAddresses(anyLong())).thenReturn(addresses);
+
+		mockMvc.perform(get("/auth/get-addresses")
+				.param("id", "1")
+		)
+				.andExpect(status().isOk())
+				.andExpectAll(addressListMatchers());
+	}
+
+	@Test
+	public void shouldReturnEmptyArrayIfUserHasNoAddresses() throws Exception {
+		when(addressService.getUserAddresses(anyLong())).thenReturn(Set.of());
+
+		mockMvc.perform(get("/auth/get-addresses")
+				.param("id", "1")
+		)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$").isArray())
+				.andExpect(jsonPath("$").isEmpty());
+	}
+
+	@Test
+	public void shouldNotGetUserAddressesIfUserIdIsMissing() throws Exception {
+		mockMvc.perform(get("/auth/get-addresses"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	public void shouldNotGetUserAddressesIfUserIdIsInvalid() throws Exception {
+		mockMvc.perform(get("/auth/get-addresses")
+				.param("id", "asd")
+		)
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	public void shouldNotGetUserAddressesIfUserIsNotFound() throws Exception {
+		when(addressService.getUserAddresses(anyLong())).thenThrow(new UserNotFoundException("User not found"));
+
+		mockMvc.perform(get("/auth/get-addresses")
+				.param("id", "1")
+		)
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.status").value("NOT_FOUND"))
+				.andExpect(jsonPath("$.message").value("User not found"));
+	}
+
+	@Test
+	public void shouldSaveNewUserAddress() throws Exception {
+		UserAddressRequest request = new UserAddressRequest(
+				1L,
+				"Test county",
+				"01234",
+				"Test City",
+				"Test street",
+				"1/A",
+				"Test info"
+		);
+
+		Set<Address> addresses = createAddresses();
+
+		when(addressService.saveUserAddress(any(UserAddressRequest.class))).thenReturn(addresses);
+
+		mockMvc.perform(post("/auth/new-address")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(mapper.writeValueAsString(request))
+		)
+				.andExpect(status().isOk())
+				.andExpectAll(addressListMatchers());
+	}
+
+	@Test
+	public void shouldNotSaveNewUserAddressIfRequestIsInvalid() throws Exception {
+		UserAddressRequest request = new UserAddressRequest(
+				1L,
+				"",
+				"01234",
+				"Test City",
+				"Test street",
+				"1/A",
+				"Test info"
+		);
+
+		mockMvc.perform(post("/auth/new-address")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(mapper.writeValueAsString(request))
+		)
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.field").value("countyInput"))
+				.andExpect(jsonPath("$.message").value("Missing address county"));
+	}
+
+	@Test
+	public void shouldNotSaveNewUserAddressIfRequestBodyIsMissing() throws Exception {
+		mockMvc.perform(post("/auth/new-address"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	public void shouldDeleteUserAddress() throws Exception {
+		Set<Address> addresses = createAddresses();
+
+		when(addressService.deleteUserAddress(anyLong(), anyLong())).thenReturn(addresses);
+
+		mockMvc.perform(delete("/auth/delete-address")
+				.param("userId", "1")
+				.param("addressId", "2")
+		)
+				.andExpect(status().isOk())
+				.andExpectAll(addressListMatchers());
+	}
+
+	@Test
+	public void shouldNotDeleteUserAddressIfUserIdIsMissing() throws Exception {
+		mockMvc.perform(delete("/auth/delete-address")
+				.param("addressId", "2")
+		)
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	public void shouldNotDeleteUserAddressIfUserIdIsInvalid() throws Exception {
+		mockMvc.perform(delete("/auth/delete-address")
+				.param("userId", "asd")
+				.param("addressId", "2")
+		)
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	public void shouldNotDeleteUserAddressIfUserIsNotFound() throws Exception {
+		when(addressService.deleteUserAddress(anyLong(), anyLong())).thenThrow(new UserNotFoundException("User not found"));
+
+		mockMvc.perform(delete("/auth/delete-address")
+				.param("userId", "1")
+				.param("addressId", "2")
+		)
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.status").value("NOT_FOUND"))
+				.andExpect(jsonPath("$.message").value("User not found"));
+	}
+
+	@Test
+	public void shouldNotDeleteUserAddressIfAddressIdIsMissing() throws Exception {
+		mockMvc.perform(delete("/auth/delete-address")
+				.param("userId", "1")
+		)
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	public void shouldNotDeleteUserAddressIfAddressIdIsInvalid() throws Exception {
+		mockMvc.perform(delete("/auth/delete-address")
+				.param("userId", "1")
+				.param("addressId", "asd")
+		)
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	public void shouldNotDeleteUserAddressIfAddressIsNotFound() throws Exception {
+		when(addressService.deleteUserAddress(anyLong(), anyLong())).thenThrow(new AddressNotFoundException("Address not found"));
+
+		mockMvc.perform(delete("/auth/delete-address")
+						.param("userId", "1")
+						.param("addressId", "2")
+				)
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$").value("Address not found"));
+	}
 
 	private UserDetailsImpl createUserDetails() {
 		return new UserDetailsImpl(
@@ -278,5 +498,52 @@ public class AuthControllerTest {
 				"password",
 				"test@mail.com"
 		);
+	}
+
+	private PasswordEditRequest createPasswordEditRequest() {
+		return new PasswordEditRequest(
+				1L,
+				"oldPassword",
+				"newPassword"
+		);
+	}
+
+	private PasswordEditRequest createInvalidPasswordEditRequest() {
+		return new PasswordEditRequest(
+				null,
+				"oldPassword",
+				"newPassword"
+		);
+	}
+
+	private Set<Address> createAddresses() {
+		Set<Address> addresses = new HashSet<>();
+
+		for (int i = 0; i < 3; i++) {
+			addresses.add(new Address(
+					i,
+					"Test County",
+					"01234",
+					"Test City",
+					"Test Street",
+					i + "/A",
+					"Test additional info"
+			));
+		}
+
+		return addresses;
+	}
+
+	private ResultMatcher[] addressListMatchers() {
+		return new ResultMatcher[] {
+				jsonPath("$").isArray(),
+				jsonPath("$[*].id").exists(),
+				jsonPath("$[*].county").exists(),
+				jsonPath("$[*].postalCode").exists(),
+				jsonPath("$[*].city").exists(),
+				jsonPath("$[*].street").exists(),
+				jsonPath("$[*].houseNumber").exists(),
+				jsonPath("$[*].additionalInfo").exists()
+		};
 	}
 }

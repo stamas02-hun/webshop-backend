@@ -95,7 +95,7 @@ public class AuthController {
 	}
 
 	@PostMapping("/edit-password")
-	public ResponseEntity<String> editPassword(@RequestBody PasswordEditRequest  passwordEditRequest) {
+	public ResponseEntity<String> editPassword(@RequestBody @Valid PasswordEditRequest  passwordEditRequest) {
 		Response response = userService.editPassword(passwordEditRequest);
 		return ResponseEntity.status(response.getStatus()).body(response.getMessage());
 	}
@@ -106,7 +106,7 @@ public class AuthController {
 	}
 
 	@PostMapping("/new-address")
-	public ResponseEntity<Set<Address>> addNewAddress(@RequestBody UserAddressRequest  userAddressRequest) {
+	public ResponseEntity<Set<Address>> addNewAddress(@RequestBody @Valid UserAddressRequest  userAddressRequest) {
 		return ResponseEntity.ok(addressService.saveUserAddress(userAddressRequest));
 	}
 
