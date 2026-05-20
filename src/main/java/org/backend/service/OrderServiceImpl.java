@@ -40,21 +40,21 @@ public class OrderServiceImpl implements OrderService {
 	@Transactional
 	public CheckoutResponse handleOrder(OrderRequest orderRequest) {
 		Order order = new Order();
-		order.setUser(orderRequest.userId() == null ? null : userService.getUser(orderRequest.userId()));
-		order.setCustomerEmail(orderRequest.customerEmail());
-		order.setCustomerName(orderRequest.customerName());
-		order.setCustomerPhoneNumber(orderRequest.customerPhoneNumber());
-		order.setAddressPostalCode(orderRequest.addressPostalCode());
-		order.setAddressCounty(orderRequest.addressCounty());
-		order.setAddressCity(orderRequest.addressCity());
-		order.setAddressStreet(orderRequest.addressStreet());
-		order.setAddressHouseNumber(orderRequest.addressHouseNumber());
-		order.setAdditionalInfo(orderRequest.additionalInfo());
+		order.setUser(orderRequest.getUserId() == null ? null : userService.getUser(orderRequest.getUserId()));
+		order.setCustomerEmail(orderRequest.getCustomerEmail());
+		order.setCustomerName(orderRequest.getCustomerName());
+		order.setCustomerPhoneNumber(orderRequest.getCustomerPhoneNumber());
+		order.setAddressPostalCode(orderRequest.getAddressPostalCode());
+		order.setAddressCounty(orderRequest.getAddressCounty());
+		order.setAddressCity(orderRequest.getAddressCity());
+		order.setAddressStreet(orderRequest.getAddressStreet());
+		order.setAddressHouseNumber(orderRequest.getAddressHouseNumber());
+		order.setAdditionalInfo(orderRequest.getAdditionalInfo());
 		ZonedDateTime.now(ZoneId.of("Europe/Budapest"));
 
 		BigDecimal totalPrice = BigDecimal.ZERO;
 
-		for (OrderedItemRequest item : orderRequest.orderedItems()) {
+		for (OrderedItemRequest item : orderRequest.getOrderedItems()) {
 			Product product = productService.getProductById(item.productId());
 
 			if (product.getStock() < item.quantity()) {
@@ -82,7 +82,7 @@ public class OrderServiceImpl implements OrderService {
 
 		Order savedOrder = orderRepository.save(order);
 
-		return new CheckoutResponse(orderToOrderResponse(savedOrder), orderRequest.userId() == null ? null : cartService.clearCart(orderRequest.userId()));
+		return new CheckoutResponse(orderToOrderResponse(savedOrder), orderRequest.getUserId() == null ? null : cartService.clearCart(orderRequest.getUserId()));
 	}
 
 	@Override

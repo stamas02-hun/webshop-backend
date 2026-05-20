@@ -49,12 +49,12 @@ public class AuditLoggingAspect {
 	/* Orders */
 	@AfterReturning(pointcut = "execution(* org.backend.service.OrderService.handleOrder(..)) && args(orderRequest)", returning = "checkoutResponse", argNames = "orderRequest, checkoutResponse")
 	public void logAfterOrderCreation(OrderRequest orderRequest, CheckoutResponse checkoutResponse) {
-		log.info("Order created: UserID={}, OrderID={}, IP={}", orderRequest.userId() == null ? "GUEST" : orderRequest.userId(), checkoutResponse.orderResponse().orderId(), RequestUtils.getClientIp());
+		log.info("Order created: UserID={}, OrderID={}, IP={}", orderRequest.getUserId() == null ? "GUEST" : orderRequest.getUserId(), checkoutResponse.orderResponse().orderId(), RequestUtils.getClientIp());
 	}
 
 	@AfterThrowing(pointcut = "execution(* org.backend.service.OrderService.handleOrder(..)) && args(orderRequest)", throwing = "exception", argNames = "orderRequest, exception")
 	public void logAfterFailedOrderCreation(OrderRequest orderRequest, Exception exception) {
-		log.warn("Failed to create order: UserID={}, Reason={}, IP={}", orderRequest.userId() == null ? "GUEST" : orderRequest.userId(), exception.getMessage(), RequestUtils.getClientIp());
+		log.warn("Failed to create order: UserID={}, Reason={}, IP={}", orderRequest.getUserId() == null ? "GUEST" : orderRequest.getUserId(), exception.getMessage(), RequestUtils.getClientIp());
 	}
 
 	@After(value = "execution(* org.backend.service.OrderService.postOrder(..)) && args(orderId)")

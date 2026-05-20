@@ -83,17 +83,17 @@ public class OrderControllerTest {
 
 		OrderRequest captured = captor.getValue();
 
-		assertEquals(orderRequest.orderedItems(), captured.orderedItems());
-		assertEquals(orderRequest.userId(), captured.userId());
-		assertEquals(orderRequest.customerEmail(), captured.customerEmail());
-		assertEquals(orderRequest.customerName(), captured.customerName());
-		assertEquals(orderRequest.customerPhoneNumber(), captured.customerPhoneNumber());
-		assertEquals(orderRequest.addressPostalCode(), captured.addressPostalCode());
-		assertEquals(orderRequest.addressCounty(), captured.addressCounty());
-		assertEquals(orderRequest.addressCity(), captured.addressCity());
-		assertEquals(orderRequest.addressStreet(), captured.addressStreet());
-		assertEquals(orderRequest.addressHouseNumber(), captured.addressHouseNumber());
-		assertEquals(orderRequest.additionalInfo(), captured.additionalInfo());
+		assertEquals(orderRequest.getOrderedItems(), captured.getOrderedItems());
+		assertEquals(orderRequest.getUserId(), captured.getUserId());
+		assertEquals(orderRequest.getCustomerEmail(), captured.getCustomerEmail());
+		assertEquals(orderRequest.getCustomerName(), captured.getCustomerName());
+		assertEquals(orderRequest.getCustomerPhoneNumber(), captured.getCustomerPhoneNumber());
+		assertEquals(orderRequest.getAddressPostalCode(), captured.getAddressPostalCode());
+		assertEquals(orderRequest.getAddressCounty(), captured.getAddressCounty());
+		assertEquals(orderRequest.getAddressCity(), captured.getAddressCity());
+		assertEquals(orderRequest.getAddressStreet(), captured.getAddressStreet());
+		assertEquals(orderRequest.getAddressHouseNumber(), captured.getAddressHouseNumber());
+		assertEquals(orderRequest.getAdditionalInfo(), captured.getAdditionalInfo());
 	}
 
 	@Test

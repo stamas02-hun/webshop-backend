@@ -1,17 +1,27 @@
 package org.backend.payload.request;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.util.List;
 
-public record OrderRequest(
-		List<OrderedItemRequest> orderedItems,
-		Long userId,
-		String customerEmail,
-		String customerName,
-		String customerPhoneNumber,
-		String addressPostalCode,
-		String addressCounty,
-		String addressCity,
-		String addressStreet,
-		String addressHouseNumber,
-		String additionalInfo
-) { }
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class OrderRequest {
+	private List<OrderedItemRequest> orderedItems;
+	private Long userId;
+	private String customerEmail;
+	private String customerName;
+	private String customerPhoneNumber;
+	private String addressPostalCode;
+	private String addressCounty;
+	private String addressCity;
+	private String addressStreet;
+	private String addressHouseNumber;
+	private String additionalInfo;
+}
+
