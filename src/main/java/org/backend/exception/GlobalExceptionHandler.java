@@ -2,6 +2,7 @@ package org.backend.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.backend.payload.response.ErrorResponse;
 import org.backend.payload.response.RegisterResponse;
 import org.backend.payload.response.Response;
 import org.hibernate.exception.ConstraintViolationException;
@@ -127,14 +128,14 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(UsernameAlreadyRegisteredException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
-	private ResponseEntity<String> handleUsernameAlreadyRegisteredException(UsernameAlreadyRegisteredException e, HttpServletRequest request) {
-		return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+	private ResponseEntity<ErrorResponse> handleUsernameAlreadyRegisteredException(UsernameAlreadyRegisteredException e, HttpServletRequest request) {
+		return new ResponseEntity<>(new ErrorResponse(e.getMessage(), "username"), HttpStatus.BAD_REQUEST);
 	}
 
 	@ExceptionHandler(EmailAlreadyRegisteredException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
-	private ResponseEntity<String> handleEmailAlreadyRegisteredException(EmailAlreadyRegisteredException e, HttpServletRequest request) {
-		return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+	private ResponseEntity<ErrorResponse> handleEmailAlreadyRegisteredException(EmailAlreadyRegisteredException e, HttpServletRequest request) {
+		return new ResponseEntity<>(new ErrorResponse(e.getMessage(), "email"), HttpStatus.BAD_REQUEST);
 	}
 
 	@ExceptionHandler(InvalidParameterException.class)

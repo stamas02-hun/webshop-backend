@@ -1,7 +1,5 @@
 package org.backend.service;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import org.backend.exception.EmailAlreadyRegisteredException;
 import org.backend.exception.UserNotFoundException;
