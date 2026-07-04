@@ -13,8 +13,8 @@ public class PictureServiceImpl implements PictureService {
 	private final PictureRepository pictureRepository;
 
 	@Override
-	public Picture savePicture(String path) {
-		Picture picture = new Picture(path);
+	public Picture savePicture(String path, String pathSm, String pathMd) {
+		Picture picture = new Picture(path, pathSm, pathMd);
 		return pictureRepository.save(picture);
 	}
 

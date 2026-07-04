@@ -32,6 +32,10 @@ public class ProductDto {
 
 	private Set<String> picturePaths;
 
+	private Set<String> picturePathsSm;
+
+	private Set<String> picturePathsMd;
+
 	private BigDecimal price;
 
 	private Double discount = null;
@@ -59,6 +63,8 @@ public class ProductDto {
 		this.name = product.getName();
 		this.description = product.getDescription();
 		this.picturePaths = product.getPictures().stream().map(Picture::getPath).collect(Collectors.toSet());
+		this.picturePathsSm = product.getPictures().stream().map(Picture::getPathSm).collect(Collectors.toSet());
+		this.picturePathsMd = product.getPictures().stream().map(Picture::getPathMd).collect(Collectors.toSet());
 		this.price = product.getPrice();
 		this.stock = product.getStock();
 		this.featured = product.isFeatured();

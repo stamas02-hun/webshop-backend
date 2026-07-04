@@ -94,7 +94,7 @@ public class OrderServiceIntegrationTest {
 		category.setSubCategories(Set.of(subCategory));
 		categoryRepository.save(category);
 
-		picture = pictureRepository.save(new Picture("test picture"));
+		picture = pictureRepository.save(new Picture("test.png", "test-sm.png", "test-md.png"));
 
 		brand.setName("test brand");
 		brand.setPicture(picture);

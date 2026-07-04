@@ -77,7 +77,7 @@ public class ProductServiceIntegrationTest {
 		userRepository.deleteAll();
 
 		// initialize test brand, (sub)category and picture for testing
-		picture = pictureRepository.save(new Picture("test.png"));
+		picture = pictureRepository.save(new Picture("test.png", "test-sm.png", "test-md.png"));
 
 		brand.setName("Test brand");
 		brand.setPicture(picture);

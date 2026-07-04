@@ -252,7 +252,7 @@ public class ShopControllerTest {
 
 	@Test
 	public void shouldReturnBrands() throws Exception {
-		Picture picture = new Picture(1L, "/test.png");
+		Picture picture = new Picture(1L, "/test.png", "/test-md.png", "/test-sm.png");
 		List<Brand> brands = List.of(new Brand(2L, "brand", picture));
 		when(brandService.findAll()).thenReturn(brands);
 
