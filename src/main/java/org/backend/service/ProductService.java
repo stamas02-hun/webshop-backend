@@ -13,6 +13,8 @@ import java.util.List;
 public interface ProductService {
 	Page<ProductDto> getAllProducts(Pageable pageable);
 
+    List<ProductDto> getProductList();
+
 	Product getProductById(Long id);
 
 	ProductDto getProductDtoById(long id);

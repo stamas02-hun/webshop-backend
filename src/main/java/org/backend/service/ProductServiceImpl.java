@@ -33,6 +33,12 @@ public class ProductServiceImpl implements ProductService {
 		return setDiscount(page);
 	}
 
+    @Override
+    public List<ProductDto> getProductList() {
+        List<ProductDto> products = productRepository.findAll().stream().map(ProductDto::new).toList();
+        return setDiscount(products);
+    }
+
 	@Override
 	public Product getProductById(Long id) {
 		return productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException("Product with id: " + id + " not found in DB"));

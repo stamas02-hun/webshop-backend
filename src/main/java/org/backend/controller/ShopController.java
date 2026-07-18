@@ -27,6 +27,11 @@ public class ShopController {
 	private final CategoryService categoryService;
 	private final BrandService brandService;
 
+    @GetMapping("/all")
+    public ResponseEntity<List<ProductDto>> getAllProducts() {
+        return ResponseEntity.ok(productService.getProductList());
+    }
+
 	@GetMapping("/")
 	public ResponseEntity<Page<ProductDto>> getAllProducts(@RequestParam int page, @RequestParam int size) {
 		return ResponseEntity.ok(productService.getAllProducts(PageRequest.of(page, size)));
