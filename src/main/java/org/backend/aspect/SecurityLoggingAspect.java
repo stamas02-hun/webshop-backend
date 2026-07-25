@@ -44,14 +44,14 @@ public class SecurityLoggingAspect {
 	@AfterReturning(pointcut = "execution(* org.backend.service.UserService.grantRole(..)) && args(userId, role)", returning = "result", argNames = "userId, role, result")
 	public void logAfterRoleAssigned(Long userId, ERole role, Response result) {
 		if (result.getStatus() == HttpStatus.OK) {
-			log.info("Role granted: AdminID={}, UserID={}, Role={}, IP={}", RequestUtils.getUserId(), userId, role.name(), RequestUtils.getClientIp());
+			log.info("Role granted: AdminID={}, UserID={}, Role={}, IP={}", RequestUtils.getActorId(), userId, role.name(), RequestUtils.getClientIp());
 		}
 	}
 
 	@AfterReturning(pointcut = "execution(* org.backend.service.UserService.revokeRole(..)) && args(userId, role)", returning = "result", argNames = "userId, role, result")
 	public void logAfterRoleRevoked(Long userId, ERole role, Response result) {
 		if (result.getStatus() == HttpStatus.OK) {
-			log.info("Role revoked: AdminID={}, UserID={}, Role={}, IP={}", RequestUtils.getUserId(), userId, role.name(), RequestUtils.getClientIp());
+			log.info("Role revoked: AdminID={}, UserID={}, Role={}, IP={}", RequestUtils.getActorId(), userId, role.name(), RequestUtils.getClientIp());
 		}
 	}
 
@@ -59,7 +59,7 @@ public class SecurityLoggingAspect {
 	@AfterReturning(pointcut = "execution(* org.backend.service.UserService.deleteUser(..)) && args(userId)", returning = "result", argNames = "userId, result")
 	public void logAfterUserDelete(Long userId, Response result) {
 		if (result.getStatus() == HttpStatus.OK) {
-			log.info("User deleted: AdminID={} UserID={}, IP={}", RequestUtils.getUserId(), userId, RequestUtils.getClientIp());
+			log.info("User deleted: AdminID={} UserID={}, IP={}", RequestUtils.getActorId(), userId, RequestUtils.getClientIp());
 		}
 	}
 }

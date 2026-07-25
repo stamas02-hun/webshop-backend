@@ -59,7 +59,7 @@ public class AuditLoggingAspect {
 
 	@After(value = "execution(* org.backend.service.OrderService.postOrder(..)) && args(orderId)")
 	public void logAfterOrderPosted(long orderId) {
-		log.info("Order posted: WorkerID={}, OrderID={}, IP={}", RequestUtils.getUserId(), orderId, RequestUtils.getClientIp());
+		log.info("Order posted: WorkerID={}, OrderID={}, IP={}", RequestUtils.getActorId(), orderId, RequestUtils.getClientIp());
 	}
 
 	@AfterReturning("execution(* org.backend.service.OrderService.handleExpiredOrders(..))")
@@ -75,33 +75,33 @@ public class AuditLoggingAspect {
 	@AfterReturning(pointcut = "execution(* org.backend.service.MockPaymentService.processPayment(..))", returning = "payment")
 	public void logAfterPayment(Payment payment) {
 		if (payment.getStatus() == EPaymentStatus.SUCCESSFUL) {
-			log.info("Successful payment: PaymentID={}, UserID={}, OrderID={}, IP={}", payment.getId(), RequestUtils.getUserId(), payment.getOrder().getId(), RequestUtils.getClientIp());
+			log.info("Successful payment: PaymentID={}, UserID={}, OrderID={}, IP={}", payment.getId(), RequestUtils.getActorId(), payment.getOrder().getId(), RequestUtils.getClientIp());
 		}
 		else {
-			log.warn("Payment failed: PaymentID={}, UserID={}, OrderID={}, IP={}", payment.getId(), RequestUtils.getUserId(), payment.getOrder().getId(), RequestUtils.getClientIp());
+			log.warn("Payment failed: PaymentID={}, UserID={}, OrderID={}, IP={}", payment.getId(), RequestUtils.getActorId(), payment.getOrder().getId(), RequestUtils.getClientIp());
 		}
 	}
 
 	/* Product changes */
 	@AfterReturning(pointcut = "execution(* org.backend.service.ProductService.newProduct(..))", returning = "product")
 	public void logAfterProductCreated(ProductDto product) {
-		log.info("Product created: WorkerID={}, ProductID={}, IP={}", RequestUtils.getUserId(), product.getId(), RequestUtils.getClientIp());
+		log.info("Product created: WorkerID={}, ProductID={}, IP={}", RequestUtils.getActorId(), product.getId(), RequestUtils.getClientIp());
 	}
 
 	@AfterReturning(pointcut = "execution(* org.backend.service.ProductService.updateStock(..)) && args(productId, stock)", returning = "newStock", argNames = "productId, stock, newStock")
 	public void logAfterStockUpdate(long productId, int stock, int newStock) {
-		log.info("Stock updated: WorkerID={}, ProductID={}, Quantity={}, New stock={}, IP={}", RequestUtils.getUserId(), productId, stock, newStock, RequestUtils.getClientIp());
+		log.info("Stock updated: WorkerID={}, ProductID={}, Quantity={}, New stock={}, IP={}", RequestUtils.getActorId(), productId, stock, newStock, RequestUtils.getClientIp());
 	}
 
 	/* Discounts */
 	@AfterReturning(pointcut = "execution(* org.backend.service.DiscountService.newDiscount(..))", returning = "discount")
 	public void logAfterDiscountCreated(Discount discount) {
-		log.info("Discount created: WorkerID={}, DiscountID={}, IP={}", RequestUtils.getUserId(), discount.getId(), RequestUtils.getClientIp());
+		log.info("Discount created: WorkerID={}, DiscountID={}, IP={}", RequestUtils.getActorId(), discount.getId(), RequestUtils.getClientIp());
 	}
 
 	@After(value = "execution(* org.backend.service.DiscountService.disableDiscount(..)) && args(discountId, pageable)", argNames = "discountId, pageable")
 	public void logAfterDiscountCancelled(long discountId, Pageable pageable) {
-		log.info("Discount disabled: WorkerID={}, DiscountID={}, IP={}", RequestUtils.getUserId(), discountId, RequestUtils.getClientIp());
+		log.info("Discount disabled: WorkerID={}, DiscountID={}, IP={}", RequestUtils.getActorId(), discountId, RequestUtils.getClientIp());
 	}
 
 	@After("execution(* org.backend.service.DiscountService.validateDiscounts(..))")

@@ -16,11 +16,13 @@ public class RequestUtils {
 		return request.getRemoteAddr();
 	}
 
-	public static long getUserId() {
+	public static String getActorId() {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-		UserDetailsImpl user = (UserDetailsImpl) authentication.getPrincipal();
+		if (authentication != null && authentication.getPrincipal() instanceof UserDetailsImpl user) {
+			return String.valueOf(user.getId());
+		}
 
-		return user.getId();
+		return RequestContextHolder.getRequestAttributes() == null ? "SYSTEM" : "ANONYMOUS";
 	}
 }
