@@ -135,6 +135,13 @@
             <version>1.20.3</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- Stripe integráció -->
+        <dependency>
+            <groupId>com.stripe</groupId>
+            <artifactId>stripe-java</artifactId>
+            <version>33.1.0</version>
+        </dependency>
     </dependencies>
 
     <build>

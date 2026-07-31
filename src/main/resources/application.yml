@@ -49,3 +49,7 @@ webshop:
     jwtSecret: ${JWT_SECRET}
     jwtExpMs: ${JWT_EXP}
     jwtRefreshExpMs: ${JWT_REFRESH_EXP}
+  stripe:
+    apiKey: ${STRIPE_SECRET}
+    webhookSecret: ${STRIPE_WEBHOOK_SECRET}
+    currency: ${STRIPE_CURRENCY}

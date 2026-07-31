@@ -72,6 +72,7 @@ public class SecurityConfig {
 						.requestMatchers("/pictures/**").permitAll()
 						.requestMatchers("/discount/**").permitAll()
 						.requestMatchers("/orders/**").permitAll()
+						.requestMatchers("/payments/stripe/webhook").permitAll()
 						.anyRequest().authenticated()
 				)
 				.formLogin(form -> form

@@ -24,13 +24,23 @@ public class Payment {
 	@Enumerated(EnumType.STRING)
 	private EPaymentStatus status = EPaymentStatus.PENDING;
 
-	private String transactionId;
+	private String providerPaymentId;
 
 	private BigDecimal amount;
 
+	private String currency;
+
+	private String failureCode;
+
+	private String failureMessage;
+
 	private LocalDateTime createdAt = LocalDateTime.now();
 
-	public Payment(Order order) {
+	private LocalDateTime updatedAt;
+
+	public Payment(Order order, String currency) {
 		this.order = order;
+		this.amount = order.getTotalPrice();
+		this.currency = currency;
 	}
 }

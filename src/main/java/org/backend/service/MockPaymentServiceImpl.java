@@ -15,10 +15,11 @@ public class MockPaymentServiceImpl implements MockPaymentService {
 
 	@Override
 	public Payment processPayment(Order order) {
-		Payment payment = new Payment(order);
+		/*Payment payment = new Payment(order);
 		payment.setAmount(order.getTotalPrice());
 		payment.setStatus(Math.random() >= 0.25 ? EPaymentStatus.SUCCESSFUL : EPaymentStatus.FAILED);
 		payment.setTransactionId(payment.getStatus().equals(EPaymentStatus.SUCCESSFUL) ? order.getId() + "-" + System.currentTimeMillis() : null);
-		return paymentRepository.save(payment);
+		return paymentRepository.save(payment);*/
+		return null;
 	}
 }
