@@ -13,6 +13,7 @@ import org.backend.model.EPaymentStatus;
 import org.backend.model.Order;
 import org.backend.model.Payment;
 import org.backend.payload.response.PaymentIntentResponse;
+import org.backend.payload.response.PaymentStatusResponse;
 import org.backend.repository.OrderRepository;
 import org.backend.repository.PaymentRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,7 +24,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.util.Locale;
+import org.springframework.security.access.AccessDeniedException;
 
 @Service
 @RequiredArgsConstructor
@@ -38,15 +39,17 @@ public class StripePaymentServiceImpl implements StripePaymentService {
 
     @Override
     @Transactional
-    public PaymentIntentResponse initPayment(long orderId) {
-        Order order = orderRepository.findById(orderId).orElseThrow(() -> new OrderNotFoundException("Order with id " + orderId + " not found"));
+    public PaymentIntentResponse initPayment(long orderId, Long userId) {
+        Order order = orderRepository.findByIdForPayment(orderId).orElseThrow(() -> new OrderNotFoundException("Order with id " + orderId + " not found"));
+
+        verifyOrderOwner(order, userId);
 
         if (order.getState() != EOrderState.AWAITING_PAYMENT) {
             throw new IllegalStateException("Order with id " + orderId + " is not in AWAITING_PAYMENT");
         }
 
         Payment payment = paymentRepository
-                .findByOrderId(orderId).orElseGet(() -> {
+                .findFirstByOrderIdOrderByCreatedAtDesc(orderId).orElseGet(() -> {
                     Payment newPayment = new Payment(order, currency);
                     return paymentRepository.save(newPayment);
                 });
@@ -64,6 +67,7 @@ public class StripePaymentServiceImpl implements StripePaymentService {
                 .setCurrency(currency.toLowerCase())
                 .setReceiptEmail(order.getCustomerEmail())
                 .putMetadata("order_id", Long.toString(orderId))
+                .addPaymentMethodType("card")
                 .build();
 
         RequestOptions requestOptions = RequestOptions.builder()
@@ -85,6 +89,22 @@ public class StripePaymentServiceImpl implements StripePaymentService {
         } catch (StripeException e) {
             throw new StripePaymentException("Could not initialize Stripe payment", e);
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaymentStatusResponse getPaymentStatus(long orderId, Long userId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Order with id " + orderId + " not found"));
+
+        verifyOrderOwner(order, userId);
+
+        EPaymentStatus paymentStatus = paymentRepository
+                .findFirstByOrderIdOrderByCreatedAtDesc(orderId)
+                .map(Payment::getStatus)
+                .orElse(null);
+
+        return new PaymentStatusResponse(orderId, order.getState(), paymentStatus);
     }
 
     @Override
@@ -150,6 +170,7 @@ public class StripePaymentServiceImpl implements StripePaymentService {
     }
 
     @Override
+    @Transactional
     public void handlePaymentCancelled(PaymentIntent paymentIntent) {
         Payment payment = findPayment(paymentIntent);
 
@@ -163,7 +184,7 @@ public class StripePaymentServiceImpl implements StripePaymentService {
 
     private Payment findPayment(PaymentIntent paymentIntent) {
         return paymentRepository
-                .findByProviderPaymentId(paymentIntent.getId())
+                .findAndLockByProviderPaymentId(paymentIntent.getId())
                 .orElseThrow(() -> new IllegalStateException("Payment with id " + paymentIntent.getId() + " not found"));
     }
 
@@ -184,6 +205,20 @@ public class StripePaymentServiceImpl implements StripePaymentService {
 
         if (!payment.getCurrency().equalsIgnoreCase(paymentIntent.getCurrency())) {
             throw new IllegalStateException("Stripe payment currency does not match order currency");
+        }
+
+        if (!Long.toString(payment.getOrder().getId()).equals(paymentIntent.getMetadata().get("order_id"))) {
+            throw new IllegalStateException("Stripe payment does not match the stored order");
+        }
+    }
+
+    private void verifyOrderOwner(Order order, Long userId) {
+        if (order.getUser() == null && userId == null) {
+            return;
+        }
+
+        if (order.getUser() == null || userId == null || order.getUser().getId() != userId) {
+            throw new AccessDeniedException("Order does not belong to the authenticated user");
         }
     }
 

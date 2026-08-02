@@ -18,7 +18,8 @@ public class Payment {
 	@Id
 	private UUID id = UUID.randomUUID();
 
-	@OneToOne
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "order_id", nullable = false)
 	private Order order;
 
 	@Enumerated(EnumType.STRING)

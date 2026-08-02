@@ -37,3 +37,7 @@ webshop:
     jwtSecret: 0123456789012345678901324567890123456789TestSecret
     jwtExpMs: 36000000
     jwtRefreshExpMs: 360000000
+  stripe:
+    apiKey: sk_test_placeholder
+    webhookSecret: whsec_placeholder
+    currency: usd
