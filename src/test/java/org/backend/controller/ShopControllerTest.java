@@ -321,7 +321,7 @@ public class ShopControllerTest {
 
 	@Test
 	public void shouldEditProduct() throws Exception {
-		ProductEditRequest request = new ProductEditRequest();
+		ProductRequest request = new ProductRequest();
 		request.setId(1L);
 		request.setName("edited product");
 		request.setDescription("edited description");
@@ -333,7 +333,7 @@ public class ShopControllerTest {
 		productDto.setDescription(request.getDescription());
 		productDto.setPrice(request.getPrice());
 
-		when(productService.editProduct(any(ProductEditRequest.class))).thenReturn(productDto);
+		when(productService.editProduct(any(ProductRequest.class))).thenReturn(productDto);
 
 		mockMvc.perform(put("/shop/edit-product")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -346,11 +346,11 @@ public class ShopControllerTest {
 				.andExpect(jsonPath("$.price").value(request.getPrice().doubleValue()));
 
 //		verify(productService).editProduct(any(ProductEditRequest.class));
-		ArgumentCaptor<ProductEditRequest> captor = ArgumentCaptor.forClass(ProductEditRequest.class);
+		ArgumentCaptor<ProductRequest> captor = ArgumentCaptor.forClass(ProductRequest.class);
 
 		verify(productService).editProduct(captor.capture());
 
-		ProductEditRequest captured = captor.getValue();
+		ProductRequest captured = captor.getValue();
 
 		assertEquals(request.getId(), captured.getId());
 		assertEquals(request.getName(), captured.getName());

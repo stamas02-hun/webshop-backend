@@ -21,7 +21,7 @@ public interface ProductService {
 
 	ProductDto newProduct(ProductRequest productRequest);
 
-	ProductDto editProduct(ProductEditRequest productEditRequest);
+	ProductDto editProduct(ProductRequest productRequest);
 
 	Page<ProductDto> search(Long categoryId, Long brandId, String search, Boolean featured, Pageable pageable);
 

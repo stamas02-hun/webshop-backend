@@ -65,8 +65,8 @@ public class ShopController {
 
 	@PutMapping("/edit-product")
 	@PreAuthorize("hasRole('ROLE_WORKER')")
-	public ResponseEntity<ProductDto> editProduct(@RequestBody ProductEditRequest productEditRequest) {
-		return ResponseEntity.ok(productService.editProduct(productEditRequest));
+	public ResponseEntity<ProductDto> editProduct(@RequestBody ProductRequest productRequest) {
+		return ResponseEntity.ok(productService.editProduct(productRequest));
 	}
 
 	@PostMapping("/set-products-pictures")

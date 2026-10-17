@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 public class ProductRequest {
+	private long id;
+
 	private long categoryId;
 
 	private long subCategoryId;
