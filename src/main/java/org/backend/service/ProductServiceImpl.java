@@ -83,12 +83,11 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	@Override
-	public String deleteProduct(long id) {
+	public ProductDto deleteProduct(long id) {
 		Product product = productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException("Product (ID=" + id + ") not found"));
 		product.setListed(false);
 		product.setFeatured(false);
-		productRepository.save(product);
-		return String.format("Product '%s %s' deleted successfully!", product.getBrand().getName(), product.getName());
+		return new ProductDto(productRepository.save(product));
 	}
 
 	@Override

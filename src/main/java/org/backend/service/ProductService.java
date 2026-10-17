@@ -25,7 +25,7 @@ public interface ProductService {
 
 	Page<ProductDto> search(Long categoryId, Long brandId, String search, Boolean featured, Pageable pageable);
 
-	String deleteProduct(long id);
+	ProductDto deleteProduct(long id);
 
 	ProductDto setProductsPictures(long productId, List<Long> pictureIds);
 

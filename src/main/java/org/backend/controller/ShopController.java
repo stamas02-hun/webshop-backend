@@ -77,7 +77,7 @@ public class ShopController {
 
 	@DeleteMapping("/delete-product")
 	@PreAuthorize("hasRole('ROLE_WORKER')")
-	public ResponseEntity<String> deleteProduct(@RequestParam long productId) {
+	public ResponseEntity<ProductDto> deleteProduct(@RequestParam long productId) {
 		return ResponseEntity.ok(productService.deleteProduct(productId));
 	}
 

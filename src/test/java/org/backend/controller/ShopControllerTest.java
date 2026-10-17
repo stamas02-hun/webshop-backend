@@ -454,7 +454,25 @@ public class ShopControllerTest {
 
 	@Test
 	public void shouldDeleteProduct() throws Exception {
-		when(productService.deleteProduct(1)).thenReturn("Product deleted successfully");
+		ProductDto dto = new ProductDto();
+		dto.setId(1L);
+		dto.setCategoryId(2L);
+		dto.setCategoryName("test category");
+		dto.setBrandId(3L);
+		dto.setBrandName("test brand");
+		dto.setBrandPicturePath("test picture path");
+		dto.setName("test name");
+		dto.setDescription("test description");
+		dto.setPicturePaths(Set.of("test path"));
+		dto.setPicturePathsSm(Set.of("test path sm"));
+		dto.setPicturePathsMd(Set.of("test path md"));
+		dto.setPrice(BigDecimal.TEN);
+		dto.setDiscount(10d);
+		dto.setDiscountedPrice(BigDecimal.valueOf(9));
+		dto.setStock(15);
+		dto.setFeatured(false);
+
+		when(productService.deleteProduct(1)).thenReturn(dto);
 
 		mockMvc.perform(delete("/shop/delete-product")
 						.param("productId", "1")
