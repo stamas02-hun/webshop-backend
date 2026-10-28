@@ -12,6 +12,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/discount")
 @RequiredArgsConstructor
@@ -29,6 +31,12 @@ public class DiscountController {
 	@PreAuthorize("hasRole('ROLE_WORKER')")
 	public ResponseEntity<Page<DiscountResponse>> getFutureDiscounts(@RequestParam int page,  @RequestParam int size) {
 		return ResponseEntity.ok(discountService.getFutureDiscounts(PageRequest.of(page, size)));
+	}
+
+	@GetMapping
+	@PreAuthorize("hasRole('ROLE_WORKER')")
+	public ResponseEntity<List<DiscountResponse>> getRelevantDiscounts() {
+		return ResponseEntity.ok(discountService.getRelevantDiscounts());
 	}
 
 	@GetMapping("/number-of-active")

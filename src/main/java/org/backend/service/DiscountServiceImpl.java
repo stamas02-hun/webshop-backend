@@ -39,6 +39,11 @@ public class DiscountServiceImpl implements DiscountService {
 	}
 
 	@Override
+	public List<DiscountResponse> getRelevantDiscounts() {
+		return discountRepository.findRelevantDiscounts(OffsetDateTime.now());
+	}
+
+	@Override
 	public Discount newDiscount(DiscountRequest discountRequest) {
 		Discount discount = new Discount();
 		discount.setValue(discountRequest.getValue());
