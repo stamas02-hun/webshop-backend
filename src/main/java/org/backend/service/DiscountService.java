@@ -17,9 +17,9 @@ public interface DiscountService {
 
 	List<DiscountResponse> getRelevantDiscounts();
 
-	Discount newDiscount(DiscountRequest discount);
+	DiscountResponse newDiscount(DiscountRequest discount);
 
-	Page<DiscountResponse> disableDiscount(long discountId, Pageable pageable);
+	void disableDiscount(long discountId);
 
 	Discount getDiscount(long productId, long subCategoryId);
 

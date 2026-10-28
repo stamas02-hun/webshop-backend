@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Repository;
 
@@ -55,4 +56,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
 	@EntityGraph(value = "Product.withBrandAndSubcategoryAndPictures", type = EntityGraph.EntityGraphType.LOAD)
 	List<Product> getAllByFeaturedTrue(Limit limit);
+
+	@Query("""
+		SELECT CONCAT(brand.name, ' ', product.name) AS name
+		FROM Product product
+		JOIN product.brand brand
+		WHERE product.id = :id
+	""")
+	String getFullProductName(@Param("id") long id);
 }

@@ -13,6 +13,7 @@ import org.backend.model.Order;
 import org.backend.model.Payment;
 import org.backend.payload.request.OrderRequest;
 import org.backend.payload.response.CheckoutResponse;
+import org.backend.payload.response.DiscountResponse;
 import org.backend.payload.response.ProductDto;
 import org.backend.service.DiscountServiceImpl;
 import org.backend.service.OrderServiceImpl;
@@ -95,12 +96,12 @@ public class AuditLoggingAspect {
 
 	/* Discounts */
 	@AfterReturning(pointcut = "execution(* org.backend.service.DiscountService.newDiscount(..))", returning = "discount")
-	public void logAfterDiscountCreated(Discount discount) {
-		log.info("Discount created: WorkerID={}, DiscountID={}, IP={}", RequestUtils.getActorId(), discount.getId(), RequestUtils.getClientIp());
+	public void logAfterDiscountCreated(DiscountResponse discount) {
+		log.info("Discount created: WorkerID={}, DiscountID={}, IP={}", RequestUtils.getActorId(), discount.id(), RequestUtils.getClientIp());
 	}
 
-	@After(value = "execution(* org.backend.service.DiscountService.disableDiscount(..)) && args(discountId, pageable)", argNames = "discountId, pageable")
-	public void logAfterDiscountCancelled(long discountId, Pageable pageable) {
+	@After(value = "execution(* org.backend.service.DiscountService.disableDiscount(..)) && args(discountId)", argNames = "discountId")
+	public void logAfterDiscountCancelled(long discountId) {
 		log.info("Discount disabled: WorkerID={}, DiscountID={}, IP={}", RequestUtils.getActorId(), discountId, RequestUtils.getClientIp());
 	}
 

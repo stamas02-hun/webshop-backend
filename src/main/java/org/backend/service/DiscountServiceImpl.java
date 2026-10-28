@@ -4,9 +4,13 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.backend.model.Discount;
 import org.backend.model.EAppliesTo;
+import org.backend.model.Product;
+import org.backend.model.SubCategory;
 import org.backend.payload.request.DiscountRequest;
 import org.backend.payload.response.DiscountResponse;
+import org.backend.payload.response.ProductDto;
 import org.backend.repository.DiscountRepository;
+import org.backend.repository.ProductRepository;
 import org.backend.service.dto.ProductDiscountContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,6 +27,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DiscountServiceImpl implements DiscountService {
 
+	private final SubCategoryService subCategoryService;
+	private final ProductRepository productRepository;
 	private final DiscountRepository discountRepository;
 
 	@Getter
@@ -44,7 +50,7 @@ public class DiscountServiceImpl implements DiscountService {
 	}
 
 	@Override
-	public Discount newDiscount(DiscountRequest discountRequest) {
+	public DiscountResponse newDiscount(DiscountRequest discountRequest) {
 		Discount discount = new Discount();
 		discount.setValue(discountRequest.getValue());
 		discount.setAppliesTo(discountRequest.getAppliesTo());
@@ -53,7 +59,9 @@ public class DiscountServiceImpl implements DiscountService {
 		discount.setEndTime(discountRequest.getEndTime());
 		discount.setActive(discountRequest.isActive());
 
-		return discountRepository.save(discount);
+		discount = discountRepository.save(discount);
+
+		return getDiscountResponse(discount);
 	}
 
 	@Override
@@ -91,18 +99,11 @@ public class DiscountServiceImpl implements DiscountService {
 	}
 
 	@Override
-	public Page<DiscountResponse> disableDiscount(long discountId, Pageable pageable) {
+	public void disableDiscount(long discountId) {
 		Discount discount = discountRepository.findById(discountId).orElseThrow();
 		discount.setActive(false);
 		discount.setDisabled(true);
 		discountRepository.save(discount);
-
-		Page<DiscountResponse> page = discountRepository.findActiveDiscounts(OffsetDateTime.now(ZoneId.of("Europe/Budapest")), pageable);
-		if (page.isEmpty() && !page.isFirst()) {
-			page = discountRepository.findActiveDiscounts(OffsetDateTime.now(ZoneId.of("Europe/Budapest")), PageRequest.of(0, pageable.getPageSize()));
-		}
-
-		return page;
 	}
 
 	@Override
@@ -127,5 +128,18 @@ public class DiscountServiceImpl implements DiscountService {
 		if (a == null) return b;
 		if (b == null) return a;
 		return a.getValue() >= b.getValue() ? a : b;
+	}
+
+	private DiscountResponse getDiscountResponse(Discount discount) {
+		String targetName = "";
+
+		if (discount.getAppliesTo() == EAppliesTo.PRODUCT) {
+			targetName = productRepository.getFullProductName(discount.getTarget());
+		} else {
+			SubCategory subCategory = subCategoryService.getSubCategoryById(discount.getTarget());
+			targetName = subCategory.getName();
+		}
+
+		return new DiscountResponse(discount.getId(), discount.getValue(), discount.getAppliesTo(), discount.getStartTime(), discount.getEndTime(), discount.getTarget(), targetName);
 	}
 }

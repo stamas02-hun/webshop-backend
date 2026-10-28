@@ -46,15 +46,15 @@ public class DiscountController {
 
 	@PostMapping("/new")
 	@PreAuthorize("hasRole('ROLE_WORKER')")
-	public ResponseEntity<Discount> createDiscount(@RequestBody DiscountRequest discountRequest) {
-		Discount discount = discountService.newDiscount(discountRequest);
+	public ResponseEntity<DiscountResponse> createDiscount(@RequestBody DiscountRequest discountRequest) {
+		DiscountResponse discount = discountService.newDiscount(discountRequest);
 		return ResponseEntity.ok(discount);
 	}
 
 	@PostMapping("/disable")
 	@PreAuthorize("hasRole('ROLE_WORKER')")
-	public ResponseEntity<Page<DiscountResponse>> disableDiscount(@RequestParam long discountId, @RequestParam int page, @RequestParam int size) {
-		Page<DiscountResponse> discounts = discountService.disableDiscount(discountId, PageRequest.of(page, size));
-		return ResponseEntity.ok(discounts);
+	public ResponseEntity<?> disableDiscount(@RequestParam long discountId) {
+		discountService.disableDiscount(discountId);
+		return ResponseEntity.ok().build();
 	}
 }
