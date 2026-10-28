@@ -35,7 +35,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<ProductDto> getProductList() {
-        List<ProductDto> products = productRepository.findAll().stream().map(ProductDto::new).toList();
+        List<ProductDto> products = productRepository.findAll().stream().filter(Product::isListed).map(ProductDto::new).toList();
         return setDiscount(products);
     }
 
