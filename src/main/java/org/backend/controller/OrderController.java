@@ -6,9 +6,11 @@ import org.backend.payload.request.OrderRequest;
 import org.backend.payload.response.CheckoutResponse;
 import org.backend.payload.response.OrderResponse;
 import org.backend.service.OrderService;
+import org.backend.service.UserDetailsImpl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -33,7 +35,15 @@ public class OrderController {
 
 	@GetMapping("/my-orders")
 	@PreAuthorize("hasAnyRole('ROLE_USER', 'ROLE_WORKER', 'ROLE_ADMIN')")
-	public ResponseEntity<List<OrderResponse>> getMyOrders(@RequestParam(required = true, name = "u") long userId) {
+	public ResponseEntity<List<OrderResponse>> getMyOrders(Authentication authentication) {
+		UserDetailsImpl user = (UserDetailsImpl) authentication.getPrincipal();
+		List<OrderResponse> orders = orderService.getOrdersForUser(user.getId());
+		return ResponseEntity.ok(orders);
+	}
+
+	@GetMapping("/users-orders")
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
+	public ResponseEntity<List<OrderResponse>> getUserOrders(@RequestParam(required = true, name = "u") long userId) {
 		List<OrderResponse> orders = orderService.getOrdersForUser(userId);
 		return ResponseEntity.ok(orders);
 	}
