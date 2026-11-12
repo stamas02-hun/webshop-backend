@@ -13,17 +13,19 @@ import java.util.List;
 public interface ProductService {
 	Page<ProductDto> getAllProducts(Pageable pageable);
 
+    List<ProductDto> getProductList();
+
 	Product getProductById(Long id);
 
 	ProductDto getProductDtoById(long id);
 
 	ProductDto newProduct(ProductRequest productRequest);
 
-	ProductDto editProduct(ProductEditRequest productEditRequest);
+	ProductDto editProduct(ProductRequest productRequest);
 
 	Page<ProductDto> search(Long categoryId, Long brandId, String search, Boolean featured, Pageable pageable);
 
-	String deleteProduct(long id);
+	ProductDto deleteProduct(long id);
 
 	ProductDto setProductsPictures(long productId, List<Long> pictureIds);
 

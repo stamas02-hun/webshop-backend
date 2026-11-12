@@ -33,6 +33,12 @@ public class ProductServiceImpl implements ProductService {
 		return setDiscount(page);
 	}
 
+    @Override
+    public List<ProductDto> getProductList() {
+        List<ProductDto> products = productRepository.findAll().stream().filter(Product::isListed).map(ProductDto::new).toList();
+        return setDiscount(products);
+    }
+
 	@Override
 	public Product getProductById(Long id) {
 		return productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException("Product with id: " + id + " not found in DB"));
@@ -60,12 +66,12 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	@Override
-	public ProductDto editProduct(ProductEditRequest productEditRequest) {
-		Product product = productRepository.findById(productEditRequest.getId()).orElseThrow(() -> new ProductNotFoundException("Product (ID=" + productEditRequest.getId() + ") not found"));
+	public ProductDto editProduct(ProductRequest productRequest) {
+		Product product = productRepository.findById(productRequest.getId()).orElseThrow(() -> new ProductNotFoundException("Product (ID=" + productRequest.getId() + ") not found"));
 
-		product.setName(productEditRequest.getName());
-		product.setDescription(productEditRequest.getDescription());
-		product.setPrice(productEditRequest.getPrice());
+		product.setName(productRequest.getName());
+		product.setDescription(productRequest.getDescription());
+		product.setPrice(productRequest.getPrice());
 
 		return new ProductDto(productRepository.save(product));
 	}
@@ -77,12 +83,11 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	@Override
-	public String deleteProduct(long id) {
+	public ProductDto deleteProduct(long id) {
 		Product product = productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException("Product (ID=" + id + ") not found"));
 		product.setListed(false);
 		product.setFeatured(false);
-		productRepository.save(product);
-		return String.format("Product '%s %s' deleted successfully!", product.getBrand().getName(), product.getName());
+		return new ProductDto(productRepository.save(product));
 	}
 
 	@Override

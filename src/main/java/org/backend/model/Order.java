@@ -37,7 +37,7 @@ public class Order {
 	private String customerEmail;
 
 	@NotNull(message = "Missing phone number!")
-	@Pattern(regexp = "^\\+?[0-9]{8,20}$", message = "Invalid phone number!")
+	//@Pattern(regexp = "^\\+?[0-9]{8,20}$", message = "Invalid phone number!")
 	private String customerPhoneNumber;
 
 	@CreationTimestamp

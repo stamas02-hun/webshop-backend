@@ -87,6 +87,7 @@ public class OrderServiceImpl implements OrderService {
 
 	@Override
 	@Transactional
+	@Deprecated
 	public OrderResponse handlePayment(long orderId) {
 		Order order = orderRepository.findById(orderId).orElseThrow(() -> new OrderNotFoundException("Cannot find order with ID: " + orderId));
 		if (order.getState() != EOrderState.AWAITING_PAYMENT) return orderToOrderResponse(order);

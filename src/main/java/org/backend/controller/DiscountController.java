@@ -12,6 +12,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/discount")
 @RequiredArgsConstructor
@@ -31,6 +33,12 @@ public class DiscountController {
 		return ResponseEntity.ok(discountService.getFutureDiscounts(PageRequest.of(page, size)));
 	}
 
+	@GetMapping
+	@PreAuthorize("hasRole('ROLE_WORKER')")
+	public ResponseEntity<List<DiscountResponse>> getRelevantDiscounts() {
+		return ResponseEntity.ok(discountService.getRelevantDiscounts());
+	}
+
 	@GetMapping("/number-of-active")
 	public ResponseEntity<Integer> getNumberOfActiveDiscounts() {
 		return ResponseEntity.ok(discountService.getNumberOfActiveDiscounts());
@@ -38,15 +46,15 @@ public class DiscountController {
 
 	@PostMapping("/new")
 	@PreAuthorize("hasRole('ROLE_WORKER')")
-	public ResponseEntity<Discount> createDiscount(@RequestBody DiscountRequest discountRequest) {
-		Discount discount = discountService.newDiscount(discountRequest);
+	public ResponseEntity<DiscountResponse> createDiscount(@RequestBody DiscountRequest discountRequest) {
+		DiscountResponse discount = discountService.newDiscount(discountRequest);
 		return ResponseEntity.ok(discount);
 	}
 
 	@PostMapping("/disable")
 	@PreAuthorize("hasRole('ROLE_WORKER')")
-	public ResponseEntity<Page<DiscountResponse>> disableDiscount(@RequestParam long discountId, @RequestParam int page, @RequestParam int size) {
-		Page<DiscountResponse> discounts = discountService.disableDiscount(discountId, PageRequest.of(page, size));
-		return ResponseEntity.ok(discounts);
+	public ResponseEntity<?> disableDiscount(@RequestParam long discountId) {
+		discountService.disableDiscount(discountId);
+		return ResponseEntity.ok().build();
 	}
 }

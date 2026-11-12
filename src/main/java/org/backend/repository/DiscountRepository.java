@@ -67,6 +67,28 @@ public interface DiscountRepository extends JpaRepository<Discount, Long> {
 	Page<DiscountResponse> findFutureDiscounts(@Param("now") OffsetDateTime now, Pageable pageable);
 
 	@Query("""
+		SELECT
+			discount.id AS id,
+			discount.value AS value,
+			discount.appliesTo AS appliesTo,
+			discount.startTime AS startTime,
+			discount.endTime AS endTime,
+			discount.target AS targetId,
+			CASE
+				WHEN discount.appliesTo = 'PRODUCT' THEN product.name
+				WHEN discount.appliesTo = 'CATEGORY' THEN subCategory.name
+			END AS targetName
+			FROM Discount discount
+			LEFT JOIN Product product
+				ON discount.appliesTo = 'PRODUCT' AND product.id = discount.target
+			LEFT JOIN SubCategory subCategory
+				ON discount.appliesTo = 'CATEGORY' AND subCategory.id = discount.target
+			WHERE discount.disabled = FALSE 
+			AND discount.endTime > :now
+	""")
+	List<DiscountResponse> findRelevantDiscounts(@Param("now") OffsetDateTime now);
+
+	@Query("""
 		SELECT discount FROM Discount discount
 		WHERE discount.disabled = FALSE
 		AND (

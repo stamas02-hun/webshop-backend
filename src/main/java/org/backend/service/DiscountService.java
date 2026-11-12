@@ -3,7 +3,6 @@ package org.backend.service;
 import org.backend.model.Discount;
 import org.backend.payload.request.DiscountRequest;
 import org.backend.payload.response.DiscountResponse;
-import org.backend.payload.response.ProductDto;
 import org.backend.service.dto.ProductDiscountContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,9 +15,11 @@ public interface DiscountService {
 
 	Page<DiscountResponse> getFutureDiscounts(Pageable pageable);
 
-	Discount newDiscount(DiscountRequest discount);
+	List<DiscountResponse> getRelevantDiscounts();
 
-	Page<DiscountResponse> disableDiscount(long discountId, Pageable pageable);
+	DiscountResponse newDiscount(DiscountRequest discount);
+
+	void disableDiscount(long discountId);
 
 	Discount getDiscount(long productId, long subCategoryId);
 

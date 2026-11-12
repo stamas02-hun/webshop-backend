@@ -27,6 +27,11 @@ public class ShopController {
 	private final CategoryService categoryService;
 	private final BrandService brandService;
 
+    @GetMapping("/all")
+    public ResponseEntity<List<ProductDto>> getAllProducts() {
+        return ResponseEntity.ok(productService.getProductList());
+    }
+
 	@GetMapping("/")
 	public ResponseEntity<Page<ProductDto>> getAllProducts(@RequestParam int page, @RequestParam int size) {
 		return ResponseEntity.ok(productService.getAllProducts(PageRequest.of(page, size)));
@@ -60,8 +65,8 @@ public class ShopController {
 
 	@PutMapping("/edit-product")
 	@PreAuthorize("hasRole('ROLE_WORKER')")
-	public ResponseEntity<ProductDto> editProduct(@RequestBody ProductEditRequest productEditRequest) {
-		return ResponseEntity.ok(productService.editProduct(productEditRequest));
+	public ResponseEntity<ProductDto> editProduct(@RequestBody ProductRequest productRequest) {
+		return ResponseEntity.ok(productService.editProduct(productRequest));
 	}
 
 	@PostMapping("/set-products-pictures")
@@ -72,7 +77,7 @@ public class ShopController {
 
 	@DeleteMapping("/delete-product")
 	@PreAuthorize("hasRole('ROLE_WORKER')")
-	public ResponseEntity<String> deleteProduct(@RequestParam long productId) {
+	public ResponseEntity<ProductDto> deleteProduct(@RequestParam long productId) {
 		return ResponseEntity.ok(productService.deleteProduct(productId));
 	}
 

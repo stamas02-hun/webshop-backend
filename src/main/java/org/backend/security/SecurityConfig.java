@@ -16,6 +16,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -72,6 +73,9 @@ public class SecurityConfig {
 						.requestMatchers("/pictures/**").permitAll()
 						.requestMatchers("/discount/**").permitAll()
 						.requestMatchers("/orders/**").permitAll()
+						.requestMatchers("/payments/stripe/webhook").permitAll()
+						.requestMatchers(HttpMethod.POST, "/payments/orders/*/intent").permitAll()
+						.requestMatchers(HttpMethod.GET, "/payments/orders/*/status").permitAll()
 						.anyRequest().authenticated()
 				)
 				.formLogin(form -> form
