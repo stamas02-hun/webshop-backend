@@ -10,7 +10,6 @@ import org.postgresql.util.PSQLException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -160,5 +159,17 @@ public class GlobalExceptionHandler {
 	@ResponseStatus(HttpStatus.NOT_FOUND)
 	private ResponseEntity<String> handleAddressNotFoundException(AddressNotFoundException e, HttpServletRequest request) {
 		return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+	}
+
+	@ExceptionHandler(ReviewNotFoundException.class)
+	@ResponseStatus(HttpStatus.NOT_FOUND)
+	private ResponseEntity<String> handleReviewNotFoundException(ReviewNotFoundException e, HttpServletRequest request) {
+		return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+	}
+
+	@ExceptionHandler(ForbiddenReviewEditRequestException.class)
+	@ResponseStatus(HttpStatus.FORBIDDEN)
+	private ResponseEntity<String> handleForbiddenReviewEditRequestException(ForbiddenReviewEditRequestException e, HttpServletRequest request) {
+		return new ResponseEntity<>(e.getMessage(), HttpStatus.FORBIDDEN);
 	}
 }
