@@ -76,6 +76,8 @@ public class SecurityConfig {
 						.requestMatchers("/payments/stripe/webhook").permitAll()
 						.requestMatchers(HttpMethod.POST, "/payments/orders/*/intent").permitAll()
 						.requestMatchers(HttpMethod.GET, "/payments/orders/*/status").permitAll()
+						.requestMatchers(HttpMethod.GET, "/reviews/get").permitAll()
+						.requestMatchers(HttpMethod.GET, "/reviews/get-rating").permitAll()
 						.anyRequest().authenticated()
 				)
 				.formLogin(form -> form
