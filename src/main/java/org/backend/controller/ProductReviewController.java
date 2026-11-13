@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.backend.model.ProductReview;
 import org.backend.payload.request.CreateReviewRequest;
 import org.backend.payload.request.UpdateReviewRequest;
+import org.backend.payload.response.ProductReviewResponse;
 import org.backend.service.ProductReviewService;
 import org.backend.service.UserDetailsImpl;
 import org.springframework.http.ResponseEntity;
@@ -20,7 +21,7 @@ public class ProductReviewController {
     private final ProductReviewService productReviewService;
 
     @GetMapping("/get")
-    public ResponseEntity<List<ProductReview>> getAllReviewsByProduct(@RequestParam long productId) {
+    public ResponseEntity<List<ProductReviewResponse>> getAllReviewsByProduct(@RequestParam long productId) {
         return ResponseEntity.ok(productReviewService.getProductReviews(productId));
     }
 
@@ -29,15 +30,22 @@ public class ProductReviewController {
         return ResponseEntity.ok(productReviewService.getProductRating(productId));
     }
 
+    @GetMapping("/get-review")
+    public ResponseEntity<ProductReviewResponse> getReviewByProductIdAndUserId(@RequestParam long productId, Authentication authentication) {
+        UserDetailsImpl user = (UserDetailsImpl) authentication.getPrincipal();
+
+        return ResponseEntity.ok(productReviewService.findByProductIdAndUserId(productId, user.getId()));
+    }
+
     @PostMapping("/new")
-    public ResponseEntity<ProductReview> createReview(@RequestParam("product") long productId, @RequestBody CreateReviewRequest createReviewRequest, Authentication authentication) {
+    public ResponseEntity<ProductReviewResponse> createReview(@RequestParam("product") long productId, @RequestBody CreateReviewRequest createReviewRequest, Authentication authentication) {
         UserDetailsImpl user = (UserDetailsImpl) authentication.getPrincipal();
 
         return ResponseEntity.ok(productReviewService.createReview(createReviewRequest, productId, user.getId()));
     }
 
     @PutMapping("/edit")
-    public ResponseEntity<ProductReview> updateReview(@RequestBody UpdateReviewRequest updateReviewRequest, Authentication authentication) {
+    public ResponseEntity<ProductReviewResponse> updateReview(@RequestBody UpdateReviewRequest updateReviewRequest, Authentication authentication) {
         UserDetailsImpl user = (UserDetailsImpl) authentication.getPrincipal();
 
         return ResponseEntity.ok(productReviewService.updateReview(updateReviewRequest, user.getId()));
