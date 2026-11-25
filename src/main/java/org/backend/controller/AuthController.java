@@ -102,8 +102,9 @@ public class AuthController {
 	}
 
 	@PostMapping("/edit-password")
-	public ResponseEntity<String> editPassword(@RequestBody @Valid PasswordEditRequest  passwordEditRequest) {
-		Response response = userService.editPassword(passwordEditRequest);
+	public ResponseEntity<String> editPassword(@RequestBody @Valid PasswordEditRequest  passwordEditRequest, Authentication authentication) {
+		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+		Response response = userService.editPassword(passwordEditRequest, userDetails.getId());
 		return ResponseEntity.status(response.getStatus()).body(response.getMessage());
 	}
 

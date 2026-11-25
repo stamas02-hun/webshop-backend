@@ -35,8 +35,7 @@ import java.lang.reflect.Field;
 import java.util.HashSet;
 import java.util.Set;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -256,10 +255,13 @@ public class AuthControllerTest {
 	@Test
 	public void shouldEditPassword() throws Exception {
 		PasswordEditRequest request = createPasswordEditRequest();
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
 
-		when(userService.editPassword(any(PasswordEditRequest.class))).thenReturn(new Response(HttpStatus.OK, "Password changed successfully"));
+		when(userService.editPassword(any(PasswordEditRequest.class), eq(userDetails.getId()))).thenReturn(new Response(HttpStatus.OK, "Password changed successfully"));
 
 		mockMvc.perform(post("/auth/edit-password")
+				.principal(authentication)
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(mapper.writeValueAsString(request))
 		)
@@ -270,10 +272,13 @@ public class AuthControllerTest {
 	@Test
 	public void shouldNotEditPasswordIfPasswordIsInvalid() throws Exception {
 		PasswordEditRequest request = createPasswordEditRequest();
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
 
-		when(userService.editPassword(any(PasswordEditRequest.class))).thenReturn(new Response(HttpStatus.UNAUTHORIZED, "Invalid password"));
+		when(userService.editPassword(any(PasswordEditRequest.class), anyLong())).thenReturn(new Response(HttpStatus.UNAUTHORIZED, "Invalid password"));
 
 		mockMvc.perform(post("/auth/edit-password")
+				.principal(authentication)
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(mapper.writeValueAsString(request))
 		)
@@ -296,8 +301,8 @@ public class AuthControllerTest {
 				.content(mapper.writeValueAsString(request))
 		)
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("Missing user ID"))
-				.andExpect(jsonPath("$.field").value("userIdInput"));
+				.andExpect(jsonPath("$.message").value("Missing old password"))
+				.andExpect(jsonPath("$.field").value("oldPasswordInput"));
 	}
 
 	@Test
@@ -499,7 +504,6 @@ public class AuthControllerTest {
 
 	private PasswordEditRequest createPasswordEditRequest() {
 		return new PasswordEditRequest(
-				1L,
 				"oldPassword",
 				"newPassword"
 		);
@@ -508,7 +512,6 @@ public class AuthControllerTest {
 	private PasswordEditRequest createInvalidPasswordEditRequest() {
 		return new PasswordEditRequest(
 				null,
-				"oldPassword",
 				"newPassword"
 		);
 	}

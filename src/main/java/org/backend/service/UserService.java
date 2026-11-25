@@ -14,7 +14,7 @@ import java.util.List;
 public interface UserService {
 	public UserDTO registerUser(RegisterRequest registerRequest);
 
-	public Response editPassword(PasswordEditRequest passwordEditRequest);
+	public Response editPassword(PasswordEditRequest passwordEditRequest, long userId);
 
 	public Response grantRole(long userId, ERole role);
 

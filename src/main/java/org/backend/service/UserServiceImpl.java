@@ -54,8 +54,8 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public Response editPassword(PasswordEditRequest passwordEditRequest) {
-		User user = userRepository.findById(passwordEditRequest.getUserId()).orElse(null);
+	public Response editPassword(PasswordEditRequest passwordEditRequest, long userId) {
+		User user = userRepository.findById(userId).orElse(null);
 		if (user == null) return new Response(HttpStatus.BAD_REQUEST, "User not found");
 
 		try {

@@ -8,9 +8,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class PasswordEditRequest {
-	@NotNull(message = "Missing user ID")
-	private Long userId;
-
 	@NotNull(message = "Missing old password")
 	@NotEmpty(message = "Missing old password")
 	private String oldPassword;
