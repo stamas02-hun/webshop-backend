@@ -478,7 +478,7 @@ public class ShopControllerTest {
 						.param("productId", "1")
 				)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$").value("Product deleted successfully"));
+				.andExpectAll(productDtoMatchers(dto));
 
 		verify(productService).deleteProduct(1);
 	}
@@ -640,6 +640,25 @@ public class ShopControllerTest {
 		return new ResultMatcher[] {
 				status().isOk(),
 				jsonPath("$.content").isEmpty()
+		};
+	}
+
+	private ResultMatcher[] productDtoMatchers(ProductDto dto) {
+
+		return new ResultMatcher[] {
+				jsonPath("$.id").value(dto.getId()),
+				jsonPath("$.categoryId").value(dto.getCategoryId()),
+				jsonPath("$.categoryName").value(dto.getCategoryName()),
+				jsonPath("$.brandId").value(dto.getBrandId()),
+				jsonPath("$.brandName").value(dto.getBrandName()),
+				jsonPath("$.brandPicturePath").value(dto.getBrandPicturePath()),
+				jsonPath("$.name").value(dto.getName()),
+				jsonPath("$.description").value(dto.getDescription()),
+				jsonPath("$.price").value(dto.getPrice()),
+				jsonPath("$.discount").value(dto.getDiscount()),
+				jsonPath("$.discountedPrice").value(dto.getDiscountedPrice()),
+				jsonPath("$.stock").value(dto.getStock()),
+				jsonPath("$.featured").value(dto.isFeatured())
 		};
 	}
 }
