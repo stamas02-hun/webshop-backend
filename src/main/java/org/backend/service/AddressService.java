@@ -7,7 +7,7 @@ import java.util.Optional;
 import java.util.Set;
 
 public interface AddressService {
-	Set<Address> saveUserAddress(UserAddressRequest addressRequest);
+	Set<Address> saveUserAddress(UserAddressRequest addressRequest, long userId);
 
 	Set<Address> getUserAddresses(long id);
 
