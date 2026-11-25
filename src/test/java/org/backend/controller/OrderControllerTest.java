@@ -10,6 +10,7 @@ import org.backend.payload.response.CheckoutResponse;
 import org.backend.payload.response.OrderResponse;
 import org.backend.payload.response.OrderedItemResponse;
 import org.backend.service.OrderService;
+import org.backend.service.UserDetailsImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +19,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultMatcher;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -27,6 +30,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -64,7 +68,7 @@ public class OrderControllerTest {
 		OrderRequest orderRequest = createOrderRequest();
 		CheckoutResponse checkoutResponse = createCheckoutResponse();
 
-		when(orderService.handleOrder(orderRequest)).thenReturn(checkoutResponse);
+		when(orderService.handleOrder(org.mockito.ArgumentMatchers.any(OrderRequest.class))).thenReturn(checkoutResponse);
 
 		mockMvc.perform(post("/orders/new")
 				.contentType(MediaType.APPLICATION_JSON)
@@ -132,10 +136,13 @@ public class OrderControllerTest {
 	public void shouldReturnUsersOrders() throws Exception {
 		OrderResponse orderResponse = createOrderResponse(EOrderState.PAID);
 
-		when(orderService.getOrdersForUser(1)).thenReturn(List.of(orderResponse));
+		when(orderService.getOrdersForUser(1L)).thenReturn(List.of(orderResponse));
+
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new  UsernamePasswordAuthenticationToken(userDetails, userDetails.getPassword());
 
 		mockMvc.perform(get("/orders/my-orders")
-				.param("u", "1")
+				.principal(authentication)
 		)
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$").isArray())
@@ -147,34 +154,19 @@ public class OrderControllerTest {
 
 	@Test
 	public void shouldReturnEmptyListIfNoOrdersFoundForUser() throws Exception {
-		when(orderService.getOrdersForUser(1)).thenReturn(List.of());
+		when(orderService.getOrdersForUser(1L)).thenReturn(List.of());
+
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, userDetails.getPassword());
 
 		mockMvc.perform(get("/orders/my-orders")
-				.param("u", "1")
+				.principal(authentication)
 		)
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$").isArray())
 				.andExpect(jsonPath("$", hasSize(0)));
 
 		verify(orderService).getOrdersForUser(1);
-	}
-
-	@Test
-	public void shouldNotReturnUsersOrdersIfUserIdIsMissing() throws Exception {
-		mockMvc.perform(get("/orders/my-orders"))
-				.andExpect(status().isBadRequest());
-
-		verifyNoInteractions(orderService);
-	}
-
-	@Test
-	public void shouldNotReturnUsersOrdersIfUserIdIsInvalid() throws Exception {
-		mockMvc.perform(get("/orders/my-orders")
-				.param("u", "asd")
-		)
-				.andExpect(status().isBadRequest());
-
-		verifyNoInteractions(orderService);
 	}
 
 	@Test
@@ -284,6 +276,16 @@ public class OrderControllerTest {
 		)
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$").value("Order not found"));
+	}
+
+	private UserDetailsImpl createUserDetails() {
+		return new UserDetailsImpl(
+				1L,
+				"testuser",
+				"password",
+				"test@mail.com",
+				Set.of()
+		);
 	}
 
 	private OrderRequest createOrderRequest() {
