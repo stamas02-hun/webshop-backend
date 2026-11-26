@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface OrderService {
-	CheckoutResponse handleOrder(OrderRequest orderRequest);
+	CheckoutResponse handleOrder(OrderRequest orderRequest, Long userId);
 
 	OrderResponse handlePayment(long orderId);
 

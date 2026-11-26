@@ -13,7 +13,6 @@ import java.util.List;
 @AllArgsConstructor
 public class OrderRequest {
 	private List<OrderedItemRequest> orderedItems;
-	private Long userId;
 	private String customerEmail;
 	private String customerName;
 	private String customerPhoneNumber;

@@ -100,8 +100,8 @@ public class CartServiceImpl implements CartService {
 	}
 
 	@Override
-	public CartDto mergeGuestCart(MergeCartRequest request) {
-		Cart cart = getCart(request.userId());
+	public CartDto mergeGuestCart(MergeCartRequest request, long userId) {
+		Cart cart = getCart(userId);
 		List<CartItem> existingItems = cartItemRepository.findByCartId(cart.getId());
 
 		Map<Long, CartItem> existingItemsMap = existingItems.stream().collect(Collectors.toMap(item -> item.getProduct().getId(), item -> item));
@@ -135,7 +135,7 @@ public class CartServiceImpl implements CartService {
 
 		cartItemRepository.saveAll(itemsToSave);
 
-		return getUserCart(request.userId());
+		return getUserCart(userId);
 	}
 
     private Cart getCart(Long userId) {

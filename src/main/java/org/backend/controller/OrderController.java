@@ -23,8 +23,15 @@ public class OrderController {
 	private final OrderService orderService;
 
 	@PostMapping("/new")
-	public ResponseEntity<CheckoutResponse> createNewOrder(@RequestBody OrderRequest orderRequest) {
-		return new ResponseEntity<>(orderService.handleOrder(orderRequest), HttpStatus.CREATED);
+	public ResponseEntity<CheckoutResponse> createNewOrder(@RequestBody OrderRequest orderRequest, Authentication authentication) {
+		Long userId = null;
+
+		if (authentication != null) {
+			UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+			userId = userDetails.getId();
+		}
+
+		return new ResponseEntity<>(orderService.handleOrder(orderRequest, userId), HttpStatus.CREATED);
 	}
 
 	@PostMapping("/{id}/pay")
