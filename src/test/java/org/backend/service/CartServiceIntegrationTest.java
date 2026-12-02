@@ -17,6 +17,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
@@ -122,7 +123,7 @@ public class CartServiceIntegrationTest {
 	@Test
 	@WithUserDetails(value = "testUser")
 	public void shouldAddProductToUserCart() throws Exception {
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=1", user.getId(), product.getId())))
+		mockMvc.perform(addToCart(product.getId(), 1))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.cartItems").exists())
 				.andExpect(jsonPath("$.cartItems.size()").value(1))
@@ -141,24 +142,24 @@ public class CartServiceIntegrationTest {
 	@Test
 	@WithUserDetails(value = "testUser")
 	public void shouldNotAddInvalidProductToUserCart() throws Exception {
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=9999&quantity=1", user.getId())))
+		mockMvc.perform(addToCart(9999L, 1))
 				.andExpect(status().isNotFound());
 	}
 
 	@Test
 	@WithUserDetails(value = "testUser")
 	public void shouldNotAddProductToUserCartIfQuantityIsInvalid() throws Exception {
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=0", user.getId(), product.getId())))
+		mockMvc.perform(addToCart(product.getId(), 0))
 				.andExpect(status().isBadRequest());
 
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=-1", user.getId(), product.getId())))
+		mockMvc.perform(addToCart(product.getId(), -1))
 				.andExpect(status().isBadRequest());
 	}
 
 	@Test
 	@WithUserDetails(value = "testUser")
 	public void shouldAddMultipleProductsToUserCart() throws Exception {
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=3", user.getId(), product.getId())))
+		mockMvc.perform(addToCart(product.getId(), 3))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.cartItems").exists())
 				.andExpect(jsonPath("$.cartItems.size()").value(1))
@@ -177,23 +178,23 @@ public class CartServiceIntegrationTest {
 	@Test
 	@WithUserDetails(value = "testUser")
 	public void shouldNotAddProductsToUserCartIfQuantityExceedsProductStock() throws Exception {
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=%d", user.getId(), product.getId(), product.getStock() + 1)))
+		mockMvc.perform(addToCart(product.getId(), product.getStock() + 1))
 				.andExpect(status().isBadRequest());
 
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=1", user.getId(), product.getId())))
+		mockMvc.perform(addToCart(product.getId(), 1))
 				.andExpect(status().isOk());
 
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=%d", user.getId(), product.getId(), product.getStock())))
+		mockMvc.perform(addToCart(product.getId(), product.getStock()))
 				.andExpect(status().isBadRequest());
 	}
 
 	@Test
 	@WithUserDetails(value = "testUser")
-	public void shouldUpdateProductQuantityIfAlreadyInCart() throws Exception {
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=1", user.getId(), product.getId())))
+	public void shouldIncreaseProductQuantityIfAlreadyInCart() throws Exception {
+		mockMvc.perform(addToCart(product.getId(), 1))
 				.andExpect(status().isOk());
 
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=1", user.getId(), product.getId())))
+		mockMvc.perform(addToCart(product.getId(), 1))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.cartItems").exists())
 				.andExpect(jsonPath("$.cartItems.size()").value(1))
@@ -212,14 +213,14 @@ public class CartServiceIntegrationTest {
 	@Test
 	@WithUserDetails(value = "testUser")
 	public void shouldGetUserCart() throws Exception {
-		mockMvc.perform(get(String.format("/cart?userId=%d", user.getId())))
+		mockMvc.perform(get("/cart"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.cartItems").exists())
 				.andExpect(jsonPath("$.cartItems.size()").value(0));
 
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=5", user.getId(), product.getId())));
+		mockMvc.perform(addToCart(product.getId(), 5));
 
-		mockMvc.perform(get(String.format("/cart?userId=%d", user.getId())))
+		mockMvc.perform(get("/cart"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.cartItems").exists())
 				.andExpect(jsonPath("$.cartItems.size()").value(1))
@@ -240,17 +241,17 @@ public class CartServiceIntegrationTest {
 	public void shouldRemoveProductFromUserCart() throws Exception {
 		Product newProduct = saveAlternateProduct();
 
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=1", user.getId(), product.getId())))
+		mockMvc.perform(addToCart(product.getId(), 1))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.cartItems").exists())
 				.andExpect(jsonPath("$.cartItems.size()").value(1));
 
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=1", user.getId(), newProduct.getId())))
+		mockMvc.perform(addToCart(newProduct.getId(), 1))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.cartItems").exists())
 				.andExpect(jsonPath("$.cartItems.size()").value(2));
 
-		mockMvc.perform(delete(String.format("/cart/remove?userId=%d&productId=%d", user.getId(), product.getId())))
+		mockMvc.perform(delete("/cart/remove").param("productId", String.valueOf(product.getId())))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.cartItems").exists())
 				.andExpect(jsonPath("$.cartItems.size()").value(1))
@@ -260,10 +261,10 @@ public class CartServiceIntegrationTest {
 	@Test
 	@WithUserDetails(value = "testUser")
 	public void shouldNotRemoveProductFromUserCartIfNotFound() throws Exception {
-		mockMvc.perform(delete(String.format("/cart/remove?userId=%d&productId=%d", user.getId(), product.getId())))
+		mockMvc.perform(delete("/cart/remove").param("productId", String.valueOf(product.getId())))
 				.andExpect(status().isNotFound());
 
-		mockMvc.perform(delete(String.format("/cart/remove?userId=%d&productId=9999", user.getId())))
+		mockMvc.perform(delete("/cart/remove").param("productId", "9999"))
 				.andExpect(status().isNotFound());
 	}
 
@@ -272,13 +273,13 @@ public class CartServiceIntegrationTest {
 	public void shouldClearCart() throws Exception {
 		Product newProduct = saveAlternateProduct();
 
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=1", user.getId(), product.getId())))
+		mockMvc.perform(addToCart(product.getId(), 1))
 				.andExpect(status().isOk());
 
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=1", user.getId(), newProduct.getId())))
+		mockMvc.perform(addToCart(newProduct.getId(), 1))
 				.andExpect(status().isOk());
 
-		mockMvc.perform(delete(String.format("/cart/clear?userId=%d", user.getId())))
+		mockMvc.perform(delete("/cart/clear"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.cartItems").exists())
 				.andExpect(jsonPath("$.cartItems.size()").value(0));
@@ -287,7 +288,7 @@ public class CartServiceIntegrationTest {
 	@Test
 	@WithUserDetails(value = "testUser")
 	public void shouldClearEmptyCart() throws Exception {
-		mockMvc.perform(delete(String.format("/cart/clear?userId=%d", user.getId())))
+		mockMvc.perform(delete("/cart/clear"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.cartItems").exists())
 				.andExpect(jsonPath("$.cartItems.size()").value(0));
@@ -296,11 +297,11 @@ public class CartServiceIntegrationTest {
 	@Test
 	@WithUserDetails(value = "testUser")
 	public void shouldMergeUserCartWithGuestCart() throws Exception {
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=1", user.getId(), product.getId())))
+		mockMvc.perform(addToCart(product.getId(), 1))
 				.andExpect(status().isOk());
 
 		Product newProduct = saveAlternateProduct();
-		MergeCartRequest request = getMergeCartRequest(user.getId(), newProduct, 1);
+		MergeCartRequest request = getMergeCartRequest(newProduct, 1);
 
 		mockMvc.perform(put("/cart/merge-guest-cart").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
 				.andExpect(status().isOk())
@@ -311,9 +312,9 @@ public class CartServiceIntegrationTest {
 	@Test
 	@WithUserDetails(value = "testUser")
 	public void shouldMergeUserCartWithGuestCartWithSameProduct() throws Exception {
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=1", user.getId(), product.getId())));
+		mockMvc.perform(addToCart(product.getId(), 1));
 
-		MergeCartRequest request = getMergeCartRequest(user.getId(), product, 1);
+		MergeCartRequest request = getMergeCartRequest(product, 1);
 
 		mockMvc.perform(put("/cart/merge-guest-cart").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
 				.andExpect(status().isOk())
@@ -334,14 +335,14 @@ public class CartServiceIntegrationTest {
 	@Test
 	@WithUserDetails(value = "testUser")
 	public void shouldNotMergeGuestCartToUserCartIfStockIsExceeded() throws Exception {
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=1", user.getId(), product.getId())));
+		mockMvc.perform(addToCart(product.getId(), 1));
 
-		MergeCartRequest request = getMergeCartRequest(user.getId(), product, product.getStock());
+		MergeCartRequest request = getMergeCartRequest(product, product.getStock());
 
 		mockMvc.perform(put("/cart/merge-guest-cart").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
 				.andExpect(status().isBadRequest());
 
-		mockMvc.perform(get(String.format("/cart?userId=%d", user.getId())))
+		mockMvc.perform(get("/cart"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.cartItems").exists())
 				.andExpect(jsonPath("$.cartItems.size()").value(1))
@@ -352,12 +353,12 @@ public class CartServiceIntegrationTest {
 		Product[] products = new Product[]{product, newProduct};
 		int[] quantities = new int[]{1, newProduct.getStock() + 1};
 
-		request = getMergeCartRequest(user.getId(), products, quantities);
+		request = getMergeCartRequest(products, quantities);
 
 		mockMvc.perform(put("/cart/merge-guest-cart").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
 				.andExpect(status().isBadRequest());
 
-		mockMvc.perform(get(String.format("/cart?userId=%d", user.getId())))
+		mockMvc.perform(get("/cart"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.cartItems").exists())
 				.andExpect(jsonPath("$.cartItems.size()").value(1))
@@ -367,14 +368,14 @@ public class CartServiceIntegrationTest {
 	@Test
 	@WithUserDetails(value = "testUser")
 	public void shouldNotMergeGuestCartWithUserCartIfQuantityIsInvalid() throws Exception {
-		mockMvc.perform(post(String.format("/cart/add?userId=%d&productId=%d&quantity=1", user.getId(), product.getId())));
+		mockMvc.perform(addToCart(product.getId(), 1));
 
-		MergeCartRequest request = getMergeCartRequest(user.getId(), product, 0);
+		MergeCartRequest request = getMergeCartRequest(product, 0);
 
 		mockMvc.perform(put("/cart/merge-guest-cart").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
 				.andExpect(status().isBadRequest());
 
-		request = getMergeCartRequest(user.getId(), product, -1);
+		request = getMergeCartRequest(product, -1);
 
 		mockMvc.perform(put("/cart/merge-guest-cart").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
 				.andExpect(status().isBadRequest());
@@ -390,6 +391,12 @@ public class CartServiceIntegrationTest {
 		newProduct.setCategory(subCategory);
 		newProduct.setPictures(Set.of(picture));
 		return productRepository.save(newProduct);
+	}
+
+	private static MockHttpServletRequestBuilder addToCart(long productId, int quantity) {
+		return post("/cart/add")
+				.param("productId", String.valueOf(productId))
+				.param("quantity", String.valueOf(quantity));
 	}
 
 	private Product saveAlternateProduct() {
@@ -420,17 +427,17 @@ public class CartServiceIntegrationTest {
 		return productDto;
 	}
 
-	private MergeCartRequest getMergeCartRequest(long userId, Product product, int quantity) {
+	private MergeCartRequest getMergeCartRequest(Product product, int quantity) {
 		ProductDto productDto = getProductDto(product);
 
 		CartItemDto cartItemDto = new CartItemDto();
 		cartItemDto.setQuantity(quantity);
 		cartItemDto.setProduct(productDto);
 
-		return new MergeCartRequest(userId, new CartItemDto[]{cartItemDto});
+		return new MergeCartRequest(new CartItemDto[]{cartItemDto});
 	}
 
-	private MergeCartRequest getMergeCartRequest(long userId, Product[] products, int[] quantities) {
+	private MergeCartRequest getMergeCartRequest(Product[] products, int[] quantities) {
 		ArrayList<CartItemDto> cartItemDtos = new ArrayList<>();
 
 		for (int i = 0; i < products.length; i++) {
@@ -443,6 +450,6 @@ public class CartServiceIntegrationTest {
 			cartItemDtos.add(cartItemDto);
 		}
 
-		return new MergeCartRequest(userId, cartItemDtos.toArray(CartItemDto[]::new));
+		return new MergeCartRequest(cartItemDtos.toArray(CartItemDto[]::new));
 	}
 }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.backend.payload.request.MergeCartRequest;
 import org.backend.payload.response.CartDto;
 import org.backend.service.CartService;
+import org.backend.service.UserDetailsImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -12,17 +13,21 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
-import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 
 @WebMvcTest(CartController.class)
 public class CartControllerTest {
@@ -56,11 +61,13 @@ public class CartControllerTest {
 	}
 
 	@Test
-	@WithMockUser
 	public void shouldReturnUserCart() throws Exception {
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new  UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
 		when(cartService.getUserCart(1L)).thenReturn(cartDto);
 
-		mockMvc.perform(get("/cart").param("userId", String.valueOf(cartDto.getUserId())))
+		mockMvc.perform(get("/cart").with(authentication(authentication)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.userId").value(cartDto.getUserId()))
 				.andExpect(jsonPath("$.id").value(cartDto.getId()))
@@ -71,11 +78,14 @@ public class CartControllerTest {
 	}
 
 	@Test
-	@WithMockUser
 	public void shouldAddItemToCart() throws Exception {
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
 		when(cartService.addProductToCart(1L, 1L, 1)).thenReturn(cartDto);
 
 		mockMvc.perform(post("/cart/add")
+						.with(authentication(authentication))
 						.with(csrf())
 						.param("userId", String.valueOf(cartDto.getUserId()))
 						.param("productId", "1")
@@ -90,30 +100,14 @@ public class CartControllerTest {
 	}
 
 	@Test
-	@WithMockUser
-	public void shouldUpdateItemQuantity() throws Exception {
-		when(cartService.updateProductQuantity(cartDto.getUserId(), 1L, 1)).thenReturn(cartDto);
-
-		mockMvc.perform(put("/cart/update")
-						.with(csrf())
-						.param("userId", String.valueOf(cartDto.getUserId()))
-						.param("productId", "1")
-						.param("quantity", "1")
-				)
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(cartDto.getId()))
-				.andExpect(jsonPath("$.cartItems").isArray())
-				.andExpect(jsonPath("$.cartItems").isEmpty());
-
-		verify(cartService).updateProductQuantity(cartDto.getUserId(), 1L, 1);
-	}
-
-	@Test
-	@WithMockUser
 	public void shouldDeleteItemFromCart() throws Exception {
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
 		when(cartService.removeProductFromCart(cartDto.getUserId(), 1L)).thenReturn(cartDto);
 
 		mockMvc.perform(delete("/cart/remove")
+						.with(authentication(authentication))
 						.with(csrf())
 						.param("userId", String.valueOf(cartDto.getUserId()))
 						.param("productId", "1")
@@ -127,30 +121,35 @@ public class CartControllerTest {
 	}
 
 	@Test
-	@WithMockUser
 	public void shouldClearCart() throws Exception {
-		when(cartService.clearCart(1L)).thenReturn(cartDto);
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
+		when(cartService.clearCart(userDetails.getId())).thenReturn(cartDto);
 
 		mockMvc.perform(delete("/cart/clear")
+						.with(authentication(authentication))
 						.with(csrf())
-						.param("userId", String.valueOf(cartDto.getUserId()))
 				)
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.id").value(cartDto.getId()))
 				.andExpect(jsonPath("$.cartItems").isArray())
 				.andExpect(jsonPath("$.cartItems").isEmpty());
 
-		verify(cartService).clearCart(1L);
+		verify(cartService).clearCart(userDetails.getId());
 	}
 
 	@Test
-	@WithMockUser
 	public void shouldMergeGuestCart() throws Exception {
-		MergeCartRequest request = new MergeCartRequest(cartDto.getUserId(), null);
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
 
-		when(cartService.mergeGuestCart(request)).thenReturn(cartDto);
+		MergeCartRequest request = new MergeCartRequest(null);
+
+		when(cartService.mergeGuestCart(request, userDetails.getId())).thenReturn(cartDto);
 
 		mockMvc.perform(put("/cart/merge-guest-cart")
+						.with(authentication(authentication))
 						.with(csrf())
 						.contentType(MediaType.APPLICATION_JSON_VALUE)
 						.content(objectMapper.writeValueAsString(request))
@@ -161,6 +160,16 @@ public class CartControllerTest {
 				.andExpect(jsonPath("$.cartItems").isArray())
 				.andExpect(jsonPath("$.cartItems").isEmpty());
 
-		verify(cartService).mergeGuestCart(request);
+		verify(cartService).mergeGuestCart(request, userDetails.getId());
+	}
+
+	private UserDetailsImpl createUserDetails() {
+		return new UserDetailsImpl(
+				1L,
+				"testUser",
+				"password",
+				"test@mail.com",
+				Set.of()
+		);
 	}
 }

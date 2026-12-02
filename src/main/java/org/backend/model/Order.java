@@ -25,7 +25,7 @@ public class Order {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private long id;
 
-	@ManyToOne(fetch = FetchType.LAZY, optional = true)
+	@ManyToOne(fetch = FetchType.LAZY, optional = true, cascade = CascadeType.DETACH)
 	@JoinColumn(name = "user_id", nullable = true)
 	private User user;
 

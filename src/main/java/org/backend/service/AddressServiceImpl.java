@@ -19,9 +19,9 @@ public class AddressServiceImpl implements AddressService {
 	private final UserService userService;
 
 	@Override
-	public Set<Address> saveUserAddress(UserAddressRequest addressRequest) {
+	public Set<Address> saveUserAddress(UserAddressRequest addressRequest, long userId) {
 		Address address = addressRepository.save(new Address(addressRequest));
-		User user = userService.getUser(addressRequest.getUserId());
+		User user = userService.getUser(userId);
 		Set<Address> addresses = user.getAddresses();
 		addresses.add(address);
 		user.setAddresses(addresses);

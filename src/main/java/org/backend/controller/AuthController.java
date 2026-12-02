@@ -80,7 +80,7 @@ public class AuthController {
 	}
 
 	@PostMapping("/refresh")
-	public ResponseEntity<?> refresh(HttpServletRequest request, HttpServletResponse response) {
+	public ResponseEntity<?> refresh(HttpServletRequest request) {
 		if (request.getCookies() == null) throw new CookieNotFoundException("Missing cookies");
 		String refreshToken = Arrays.stream(request.getCookies()).filter(c -> c.getName().equals("refreshToken")).findFirst().map(Cookie::getValue).orElseThrow(() -> new CookieNotFoundException("Refresh token not found"));
 
@@ -102,27 +102,32 @@ public class AuthController {
 	}
 
 	@PostMapping("/edit-password")
-	public ResponseEntity<String> editPassword(@RequestBody @Valid PasswordEditRequest  passwordEditRequest) {
-		Response response = userService.editPassword(passwordEditRequest);
+	public ResponseEntity<String> editPassword(@RequestBody @Valid PasswordEditRequest  passwordEditRequest, Authentication authentication) {
+		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+		Response response = userService.editPassword(passwordEditRequest, userDetails.getId());
 		return ResponseEntity.status(response.getStatus()).body(response.getMessage());
 	}
 
 	@GetMapping("/get-addresses")
-	public ResponseEntity<Set<Address>> getSavedAddresses(@RequestParam long id) {
-		return ResponseEntity.ok(addressService.getUserAddresses(id));
+	public ResponseEntity<Set<Address>> getSavedAddresses(Authentication authentication) {
+		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+		return ResponseEntity.ok(addressService.getUserAddresses(userDetails.getId()));
 	}
 
 	@PostMapping("/new-address")
-	public ResponseEntity<Set<Address>> addNewAddress(@RequestBody @Valid UserAddressRequest  userAddressRequest) {
-		return ResponseEntity.ok(addressService.saveUserAddress(userAddressRequest));
+	public ResponseEntity<Set<Address>> addNewAddress(@RequestBody @Valid UserAddressRequest  userAddressRequest, Authentication authentication) {
+		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+		return ResponseEntity.ok(addressService.saveUserAddress(userAddressRequest, userDetails.getId()));
 	}
 
 	@DeleteMapping("/delete-address")
-	public ResponseEntity<Set<Address>> deleteUserAddress(@RequestParam long userId, @RequestParam long addressId) {
-		return ResponseEntity.ok(addressService.deleteUserAddress(userId, addressId));
+	public ResponseEntity<Set<Address>> deleteUserAddress(@RequestParam long addressId, Authentication authentication) {
+		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+		return ResponseEntity.ok(addressService.deleteUserAddress(userDetails.getId(), addressId));
 	}
 
 	@PostMapping("/grant-role")
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	public ResponseEntity<String> grantRole(@RequestParam int userId, @RequestParam ERole role) {
 		Response response = userService.grantRole(userId, role);
 		return ResponseEntity.status(response.getStatus()).body(response.getMessage());

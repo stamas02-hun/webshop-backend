@@ -208,7 +208,6 @@ public class OrderServiceIntegrationTest {
 	private OrderRequest createOrderRequest(List<OrderedItemRequest> orderedItems) {
 		OrderRequest request = new OrderRequest();
 		request.setOrderedItems(orderedItems);
-		request.setUserId(user.getId());
 		request.setCustomerEmail(user.getEmail());
 		request.setCustomerName("Test Customer");
 		request.setCustomerPhoneNumber("06201234567");

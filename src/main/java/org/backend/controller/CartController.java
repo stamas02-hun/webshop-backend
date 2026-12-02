@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.backend.payload.request.MergeCartRequest;
 import org.backend.payload.response.CartDto;
 import org.backend.service.CartService;
+import org.backend.service.UserDetailsImpl;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,33 +16,32 @@ public class CartController {
     private final CartService cartService;
 
     @GetMapping
-    public CartDto getUserCart(@RequestParam Long userId) {
-        return cartService.getUserCart(userId);
+    public CartDto getUserCart(Authentication authentication) {
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+        return cartService.getUserCart(userDetails.getId());
     }
 
     @PostMapping("/add")
-    public CartDto addProductToCart(@RequestParam Long userId, @RequestParam Long productId, @RequestParam(defaultValue = "1") Integer quantity) {
-        return cartService.addProductToCart(userId, productId, quantity);
-    }
-
-	// remove
-    @PutMapping("/update")
-    public CartDto updateItemQuantity(@RequestParam Long userId, @RequestParam Long productId, @RequestParam Integer quantity) {
-        return cartService.updateProductQuantity(userId, productId, quantity);
+    public CartDto addProductToCart(@RequestParam Long productId, @RequestParam(defaultValue = "1") Integer quantity, Authentication authentication) {
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+        return cartService.addProductToCart(userDetails.getId(), productId, quantity);
     }
 
     @DeleteMapping("/remove")
-    public CartDto removeProductFromCart(@RequestParam Long userId, @RequestParam Long productId) {
-        return cartService.removeProductFromCart(userId, productId);
+    public CartDto removeProductFromCart(@RequestParam Long productId, Authentication authentication) {
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+        return cartService.removeProductFromCart(userDetails.getId(), productId);
     }
 
 	@DeleteMapping("/clear")
-	public CartDto clearCart(@RequestParam Long userId) {
-		return cartService.clearCart(userId);
+	public CartDto clearCart(Authentication authentication) {
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+		return cartService.clearCart(userDetails.getId());
 	}
 
 	@PutMapping("/merge-guest-cart")
-	public CartDto mergeGuestCart(@RequestBody MergeCartRequest request) {
-		return cartService.mergeGuestCart(request);
+	public CartDto mergeGuestCart(@RequestBody MergeCartRequest request, Authentication authentication) {
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+		return cartService.mergeGuestCart(request, userDetails.getId());
 	}
 }

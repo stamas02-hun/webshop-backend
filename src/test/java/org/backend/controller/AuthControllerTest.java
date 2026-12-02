@@ -35,8 +35,7 @@ import java.lang.reflect.Field;
 import java.util.HashSet;
 import java.util.Set;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -256,10 +255,13 @@ public class AuthControllerTest {
 	@Test
 	public void shouldEditPassword() throws Exception {
 		PasswordEditRequest request = createPasswordEditRequest();
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
 
-		when(userService.editPassword(any(PasswordEditRequest.class))).thenReturn(new Response(HttpStatus.OK, "Password changed successfully"));
+		when(userService.editPassword(any(PasswordEditRequest.class), eq(userDetails.getId()))).thenReturn(new Response(HttpStatus.OK, "Password changed successfully"));
 
 		mockMvc.perform(post("/auth/edit-password")
+				.principal(authentication)
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(mapper.writeValueAsString(request))
 		)
@@ -270,10 +272,13 @@ public class AuthControllerTest {
 	@Test
 	public void shouldNotEditPasswordIfPasswordIsInvalid() throws Exception {
 		PasswordEditRequest request = createPasswordEditRequest();
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
 
-		when(userService.editPassword(any(PasswordEditRequest.class))).thenReturn(new Response(HttpStatus.UNAUTHORIZED, "Invalid password"));
+		when(userService.editPassword(any(PasswordEditRequest.class), anyLong())).thenReturn(new Response(HttpStatus.UNAUTHORIZED, "Invalid password"));
 
 		mockMvc.perform(post("/auth/edit-password")
+				.principal(authentication)
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(mapper.writeValueAsString(request))
 		)
@@ -296,18 +301,21 @@ public class AuthControllerTest {
 				.content(mapper.writeValueAsString(request))
 		)
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("Missing user ID"))
-				.andExpect(jsonPath("$.field").value("userIdInput"));
+				.andExpect(jsonPath("$.message").value("Missing old password"))
+				.andExpect(jsonPath("$.field").value("oldPasswordInput"));
 	}
 
 	@Test
 	public void shouldGetUserAddresses() throws Exception {
 		Set<Address> addresses = createAddresses();
 
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
 		when(addressService.getUserAddresses(anyLong())).thenReturn(addresses);
 
 		mockMvc.perform(get("/auth/get-addresses")
-				.param("id", "1")
+				.principal(authentication)
 		)
 				.andExpect(status().isOk())
 				.andExpectAll(addressListMatchers());
@@ -315,10 +323,13 @@ public class AuthControllerTest {
 
 	@Test
 	public void shouldReturnEmptyArrayIfUserHasNoAddresses() throws Exception {
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
 		when(addressService.getUserAddresses(anyLong())).thenReturn(Set.of());
 
 		mockMvc.perform(get("/auth/get-addresses")
-				.param("id", "1")
+				.principal(authentication)
 		)
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$").isArray())
@@ -326,25 +337,14 @@ public class AuthControllerTest {
 	}
 
 	@Test
-	public void shouldNotGetUserAddressesIfUserIdIsMissing() throws Exception {
-		mockMvc.perform(get("/auth/get-addresses"))
-				.andExpect(status().isBadRequest());
-	}
-
-	@Test
-	public void shouldNotGetUserAddressesIfUserIdIsInvalid() throws Exception {
-		mockMvc.perform(get("/auth/get-addresses")
-				.param("id", "asd")
-		)
-				.andExpect(status().isBadRequest());
-	}
-
-	@Test
 	public void shouldNotGetUserAddressesIfUserIsNotFound() throws Exception {
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
 		when(addressService.getUserAddresses(anyLong())).thenThrow(new UserNotFoundException("User not found"));
 
 		mockMvc.perform(get("/auth/get-addresses")
-				.param("id", "1")
+				.principal(authentication)
 		)
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.status").value("NOT_FOUND"))
@@ -354,7 +354,6 @@ public class AuthControllerTest {
 	@Test
 	public void shouldSaveNewUserAddress() throws Exception {
 		UserAddressRequest request = new UserAddressRequest(
-				1L,
 				"Test county",
 				"01234",
 				"Test City",
@@ -363,11 +362,15 @@ public class AuthControllerTest {
 				"Test info"
 		);
 
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
 		Set<Address> addresses = createAddresses();
 
-		when(addressService.saveUserAddress(any(UserAddressRequest.class))).thenReturn(addresses);
+		when(addressService.saveUserAddress(any(UserAddressRequest.class), eq(1L))).thenReturn(addresses);
 
 		mockMvc.perform(post("/auth/new-address")
+				.principal(authentication)
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(mapper.writeValueAsString(request))
 		)
@@ -378,7 +381,6 @@ public class AuthControllerTest {
 	@Test
 	public void shouldNotSaveNewUserAddressIfRequestIsInvalid() throws Exception {
 		UserAddressRequest request = new UserAddressRequest(
-				1L,
 				"",
 				"01234",
 				"Test City",
@@ -387,7 +389,11 @@ public class AuthControllerTest {
 				"Test info"
 		);
 
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
 		mockMvc.perform(post("/auth/new-address")
+				.principal(authentication)
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(mapper.writeValueAsString(request))
 		)
@@ -398,7 +404,10 @@ public class AuthControllerTest {
 
 	@Test
 	public void shouldNotSaveNewUserAddressIfRequestBodyIsMissing() throws Exception {
-		mockMvc.perform(post("/auth/new-address"))
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
+		mockMvc.perform(post("/auth/new-address").principal(authentication))
 				.andExpect(status().isBadRequest());
 	}
 
@@ -406,10 +415,13 @@ public class AuthControllerTest {
 	public void shouldDeleteUserAddress() throws Exception {
 		Set<Address> addresses = createAddresses();
 
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
 		when(addressService.deleteUserAddress(anyLong(), anyLong())).thenReturn(addresses);
 
 		mockMvc.perform(delete("/auth/delete-address")
-				.param("userId", "1")
+				.principal(authentication)
 				.param("addressId", "2")
 		)
 				.andExpect(status().isOk())
@@ -417,28 +429,14 @@ public class AuthControllerTest {
 	}
 
 	@Test
-	public void shouldNotDeleteUserAddressIfUserIdIsMissing() throws Exception {
-		mockMvc.perform(delete("/auth/delete-address")
-				.param("addressId", "2")
-		)
-				.andExpect(status().isBadRequest());
-	}
-
-	@Test
-	public void shouldNotDeleteUserAddressIfUserIdIsInvalid() throws Exception {
-		mockMvc.perform(delete("/auth/delete-address")
-				.param("userId", "asd")
-				.param("addressId", "2")
-		)
-				.andExpect(status().isBadRequest());
-	}
-
-	@Test
 	public void shouldNotDeleteUserAddressIfUserIsNotFound() throws Exception {
 		when(addressService.deleteUserAddress(anyLong(), anyLong())).thenThrow(new UserNotFoundException("User not found"));
 
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
 		mockMvc.perform(delete("/auth/delete-address")
-				.param("userId", "1")
+				.principal(authentication)
 				.param("addressId", "2")
 		)
 				.andExpect(status().isNotFound())
@@ -448,16 +446,22 @@ public class AuthControllerTest {
 
 	@Test
 	public void shouldNotDeleteUserAddressIfAddressIdIsMissing() throws Exception {
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
 		mockMvc.perform(delete("/auth/delete-address")
-				.param("userId", "1")
+				.principal(authentication)
 		)
 				.andExpect(status().isBadRequest());
 	}
 
 	@Test
 	public void shouldNotDeleteUserAddressIfAddressIdIsInvalid() throws Exception {
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
 		mockMvc.perform(delete("/auth/delete-address")
-				.param("userId", "1")
+				.principal(authentication)
 				.param("addressId", "asd")
 		)
 				.andExpect(status().isBadRequest());
@@ -465,10 +469,13 @@ public class AuthControllerTest {
 
 	@Test
 	public void shouldNotDeleteUserAddressIfAddressIsNotFound() throws Exception {
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
 		when(addressService.deleteUserAddress(anyLong(), anyLong())).thenThrow(new AddressNotFoundException("Address not found"));
 
 		mockMvc.perform(delete("/auth/delete-address")
-						.param("userId", "1")
+						.principal(authentication)
 						.param("addressId", "2")
 				)
 				.andExpect(status().isNotFound())
@@ -499,7 +506,6 @@ public class AuthControllerTest {
 
 	private PasswordEditRequest createPasswordEditRequest() {
 		return new PasswordEditRequest(
-				1L,
 				"oldPassword",
 				"newPassword"
 		);
@@ -508,7 +514,6 @@ public class AuthControllerTest {
 	private PasswordEditRequest createInvalidPasswordEditRequest() {
 		return new PasswordEditRequest(
 				null,
-				"oldPassword",
 				"newPassword"
 		);
 	}

@@ -58,6 +58,8 @@ public class ProductServiceIntegrationTest {
 	@Autowired
 	private RoleRepository roleRepository;
 
+	@Autowired OrderRepository orderRepository;
+
 	@Autowired
 	private ObjectMapper objectMapper;
 
@@ -69,6 +71,7 @@ public class ProductServiceIntegrationTest {
 	@BeforeAll
 	void setup() {
 		// delete all products, brands, (sub)categories and pictures from FlyWayDB migration scripts
+		orderRepository.deleteAll();
 		productRepository.deleteAll();
 		brandRepository.deleteAll();
 		subCategoryRepository.deleteAll();

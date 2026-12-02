@@ -109,7 +109,8 @@ public class AuthSecurityIntegrationTest {
 				.content(mapper.writeValueAsString(request))
 		)
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$").value("Email is already registered"));
+				.andExpect(jsonPath("$.message").value("Email is already registered"))
+				.andExpect(jsonPath("$.field").value("email"));
 	}
 
 	@Test
@@ -126,7 +127,8 @@ public class AuthSecurityIntegrationTest {
 						.content(mapper.writeValueAsString(request))
 				)
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$").value("Username is already registered"));
+				.andExpect(jsonPath("$.message").value("Username is already taken"))
+				.andExpect(jsonPath("$.field").value("username"));
 	}
 
 	private User saveTestUser() {

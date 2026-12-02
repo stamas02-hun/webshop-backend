@@ -10,9 +10,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class UserAddressRequest {
-	@NotNull(message = "Missing user ID")
-	private long userId;
-
 	@NotNull(message = "Missing address county")
 	@NotEmpty(message = "Missing address county")
 	private String county;

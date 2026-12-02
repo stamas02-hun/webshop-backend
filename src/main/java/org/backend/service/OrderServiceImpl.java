@@ -38,9 +38,9 @@ public class OrderServiceImpl implements OrderService {
 
 	@Override
 	@Transactional
-	public CheckoutResponse handleOrder(OrderRequest orderRequest) {
+	public CheckoutResponse handleOrder(OrderRequest orderRequest, Long userId) {
 		Order order = new Order();
-		order.setUser(orderRequest.getUserId() == null ? null : userService.getUser(orderRequest.getUserId()));
+		order.setUser(userId == null ? null : userService.getUser(userId));
 		order.setCustomerEmail(orderRequest.getCustomerEmail());
 		order.setCustomerName(orderRequest.getCustomerName());
 		order.setCustomerPhoneNumber(orderRequest.getCustomerPhoneNumber());
@@ -82,7 +82,7 @@ public class OrderServiceImpl implements OrderService {
 
 		Order savedOrder = orderRepository.save(order);
 
-		return new CheckoutResponse(orderToOrderResponse(savedOrder), orderRequest.getUserId() == null ? null : cartService.clearCart(orderRequest.getUserId()));
+		return new CheckoutResponse(orderToOrderResponse(savedOrder), userId == null ? null : cartService.clearCart(userId));
 	}
 
 	@Override

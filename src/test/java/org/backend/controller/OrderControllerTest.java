@@ -10,6 +10,7 @@ import org.backend.payload.response.CheckoutResponse;
 import org.backend.payload.response.OrderResponse;
 import org.backend.payload.response.OrderedItemResponse;
 import org.backend.service.OrderService;
+import org.backend.service.UserDetailsImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +19,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultMatcher;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -27,6 +30,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -64,9 +68,13 @@ public class OrderControllerTest {
 		OrderRequest orderRequest = createOrderRequest();
 		CheckoutResponse checkoutResponse = createCheckoutResponse();
 
-		when(orderService.handleOrder(orderRequest)).thenReturn(checkoutResponse);
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
+		when(orderService.handleOrder(org.mockito.ArgumentMatchers.any(OrderRequest.class), anyLong())).thenReturn(checkoutResponse);
 
 		mockMvc.perform(post("/orders/new")
+				.principal(authentication)
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(mapper.writeValueAsString(orderRequest))
 		)
@@ -77,23 +85,25 @@ public class OrderControllerTest {
 				.andExpect(jsonPath("$.cartDto.cartItems").isArray())
 				.andExpect(jsonPath("$.cartDto.cartItems").isEmpty());
 
-		ArgumentCaptor<OrderRequest> captor = ArgumentCaptor.forClass(OrderRequest.class);
+		ArgumentCaptor<OrderRequest> orderRequestCaptor = ArgumentCaptor.forClass(OrderRequest.class);
+		ArgumentCaptor<Long> userIdCaptor = ArgumentCaptor.forClass(Long.class);
 
-		verify(orderService).handleOrder(captor.capture());
+		verify(orderService).handleOrder(orderRequestCaptor.capture(), userIdCaptor.capture());
 
-		OrderRequest captured = captor.getValue();
+		OrderRequest capturedOrderRequest = orderRequestCaptor.getValue();
+		Long capturedUserId = userIdCaptor.getValue();
 
-		assertEquals(orderRequest.getOrderedItems(), captured.getOrderedItems());
-		assertEquals(orderRequest.getUserId(), captured.getUserId());
-		assertEquals(orderRequest.getCustomerEmail(), captured.getCustomerEmail());
-		assertEquals(orderRequest.getCustomerName(), captured.getCustomerName());
-		assertEquals(orderRequest.getCustomerPhoneNumber(), captured.getCustomerPhoneNumber());
-		assertEquals(orderRequest.getAddressPostalCode(), captured.getAddressPostalCode());
-		assertEquals(orderRequest.getAddressCounty(), captured.getAddressCounty());
-		assertEquals(orderRequest.getAddressCity(), captured.getAddressCity());
-		assertEquals(orderRequest.getAddressStreet(), captured.getAddressStreet());
-		assertEquals(orderRequest.getAddressHouseNumber(), captured.getAddressHouseNumber());
-		assertEquals(orderRequest.getAdditionalInfo(), captured.getAdditionalInfo());
+		assertEquals(orderRequest.getOrderedItems(), capturedOrderRequest.getOrderedItems());
+		assertEquals(userDetails.getId(), capturedUserId);
+		assertEquals(orderRequest.getCustomerEmail(), capturedOrderRequest.getCustomerEmail());
+		assertEquals(orderRequest.getCustomerName(), capturedOrderRequest.getCustomerName());
+		assertEquals(orderRequest.getCustomerPhoneNumber(), capturedOrderRequest.getCustomerPhoneNumber());
+		assertEquals(orderRequest.getAddressPostalCode(), capturedOrderRequest.getAddressPostalCode());
+		assertEquals(orderRequest.getAddressCounty(), capturedOrderRequest.getAddressCounty());
+		assertEquals(orderRequest.getAddressCity(), capturedOrderRequest.getAddressCity());
+		assertEquals(orderRequest.getAddressStreet(), capturedOrderRequest.getAddressStreet());
+		assertEquals(orderRequest.getAddressHouseNumber(), capturedOrderRequest.getAddressHouseNumber());
+		assertEquals(orderRequest.getAdditionalInfo(), capturedOrderRequest.getAdditionalInfo());
 	}
 
 	@Test
@@ -132,10 +142,13 @@ public class OrderControllerTest {
 	public void shouldReturnUsersOrders() throws Exception {
 		OrderResponse orderResponse = createOrderResponse(EOrderState.PAID);
 
-		when(orderService.getOrdersForUser(1)).thenReturn(List.of(orderResponse));
+		when(orderService.getOrdersForUser(1L)).thenReturn(List.of(orderResponse));
+
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new  UsernamePasswordAuthenticationToken(userDetails, userDetails.getPassword());
 
 		mockMvc.perform(get("/orders/my-orders")
-				.param("u", "1")
+				.principal(authentication)
 		)
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$").isArray())
@@ -147,34 +160,19 @@ public class OrderControllerTest {
 
 	@Test
 	public void shouldReturnEmptyListIfNoOrdersFoundForUser() throws Exception {
-		when(orderService.getOrdersForUser(1)).thenReturn(List.of());
+		when(orderService.getOrdersForUser(1L)).thenReturn(List.of());
+
+		UserDetailsImpl userDetails = createUserDetails();
+		Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, userDetails.getPassword());
 
 		mockMvc.perform(get("/orders/my-orders")
-				.param("u", "1")
+				.principal(authentication)
 		)
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$").isArray())
 				.andExpect(jsonPath("$", hasSize(0)));
 
 		verify(orderService).getOrdersForUser(1);
-	}
-
-	@Test
-	public void shouldNotReturnUsersOrdersIfUserIdIsMissing() throws Exception {
-		mockMvc.perform(get("/orders/my-orders"))
-				.andExpect(status().isBadRequest());
-
-		verifyNoInteractions(orderService);
-	}
-
-	@Test
-	public void shouldNotReturnUsersOrdersIfUserIdIsInvalid() throws Exception {
-		mockMvc.perform(get("/orders/my-orders")
-				.param("u", "asd")
-		)
-				.andExpect(status().isBadRequest());
-
-		verifyNoInteractions(orderService);
 	}
 
 	@Test
@@ -286,10 +284,19 @@ public class OrderControllerTest {
 				.andExpect(jsonPath("$").value("Order not found"));
 	}
 
+	private UserDetailsImpl createUserDetails() {
+		return new UserDetailsImpl(
+				1L,
+				"testuser",
+				"password",
+				"test@mail.com",
+				Set.of()
+		);
+	}
+
 	private OrderRequest createOrderRequest() {
 		return new OrderRequest(
 				List.of(),
-				1L,
 				"test@mail.com",
 				"Test Name",
 				"+36201234567",

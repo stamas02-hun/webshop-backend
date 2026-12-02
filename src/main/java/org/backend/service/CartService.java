@@ -15,5 +15,5 @@ public interface CartService {
 
 	public CartDto clearCart(Long userId);
 
-	public CartDto mergeGuestCart(MergeCartRequest request);
+	public CartDto mergeGuestCart(MergeCartRequest request, long userId);
 }
