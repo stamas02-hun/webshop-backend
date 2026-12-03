@@ -35,8 +35,8 @@ public class DiscountServiceImpl implements DiscountService {
 	private List<Discount> recentlyValidatedDiscounts = new ArrayList<>();
 
 	@Override
-	public Page<DiscountResponse> getActiveDiscounts(Pageable pageable) {
-		return discountRepository.findActiveDiscounts(OffsetDateTime.now(ZoneId.of("Europe/Budapest")), pageable);
+	public List<DiscountResponse> getActiveDiscounts() {
+		return discountRepository.findActiveDiscounts(OffsetDateTime.now(ZoneId.of("Europe/Budapest")));
 	}
 
 	@Override

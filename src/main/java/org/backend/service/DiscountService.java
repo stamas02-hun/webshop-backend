@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 public interface DiscountService {
-	Page<DiscountResponse> getActiveDiscounts(Pageable pageable);
+	List<DiscountResponse> getActiveDiscounts();
 
 	Page<DiscountResponse> getFutureDiscounts(Pageable pageable);
 
