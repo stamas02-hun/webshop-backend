@@ -98,7 +98,6 @@ public class CartServiceIntegrationTest {
 		picture = pictureRepository.save(new Picture("test.png", "test-md.png", "test-sm.png"));
 
 		brand.setName("test brand");
-		brand.setPicture(picture);
 		brand = brandRepository.save(brand);
 
 		user.setUsername("testUser");
@@ -418,7 +417,6 @@ public class CartServiceIntegrationTest {
 		productDto.setCategoryName(subCategory.getName());
 		productDto.setBrandId(brand.getId());
 		productDto.setBrandName(brand.getName());
-		productDto.setBrandPicturePath(picture.getPath());
 		productDto.setName(newProduct.getName());
 		productDto.setDescription(newProduct.getDescription());
 		productDto.setPicturePaths(Set.of(picture.getPath()));

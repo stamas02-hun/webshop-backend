@@ -3,7 +3,6 @@ package org.backend.service;
 import lombok.RequiredArgsConstructor;
 import org.backend.exception.BrandNotFoundException;
 import org.backend.model.Brand;
-import org.backend.model.Picture;
 import org.backend.payload.request.BrandRequest;
 import org.backend.repository.BrandRepository;
 import org.springframework.stereotype.Service;
@@ -15,15 +14,12 @@ import java.util.List;
 public class BrandServiceImpl implements BrandService {
 
 	private final BrandRepository brandRepository;
-	private final PictureServiceImpl pictureService;
 
 	@Override
 	public Brand save(BrandRequest brandRequest) {
 		Brand brand = new Brand();
-		Picture picture = pictureService.getPicture(brandRequest.getPictureId());
 
 		brand.setName(brandRequest.getName());
-		brand.setPicture(picture);
 		return brandRepository.save(brand);
 	}
 

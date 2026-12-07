@@ -24,8 +24,6 @@ public class ProductDto {
 
 	private String brandName;
 
-	private String brandPicturePath;
-
 	private String name;
 
 	private String description;
@@ -57,7 +55,6 @@ public class ProductDto {
 		if (product.getBrand() != null) {
 			this.brandId = product.getBrand().getId();
 			this.brandName = product.getBrand().getName();
-			this.brandPicturePath = product.getBrand().getPicture().getPath();
 		}
 
 		this.name = product.getName();

@@ -175,7 +175,6 @@ public class ShopControllerTest {
 		productDto.setCategoryName("test category");
 		productDto.setBrandId(3L);
 		productDto.setBrandName("test brand");
-		productDto.setBrandPicturePath("/test.png");
 		productDto.setName("test product");
 		productDto.setDescription("test description");
 		productDto.setPicturePaths(Set.of("/test.png"));
@@ -192,7 +191,6 @@ public class ShopControllerTest {
 				.andExpect(jsonPath("$.categoryName").value(productDto.getCategoryName()))
 				.andExpect(jsonPath("$.brandId").value(productDto.getBrandId()))
 				.andExpect(jsonPath("$.brandName").value(productDto.getBrandName()))
-				.andExpect(jsonPath("$.brandPicturePath").value(productDto.getBrandPicturePath()))
 				.andExpect(jsonPath("$.name").value(productDto.getName()))
 				.andExpect(jsonPath("$.description").value(productDto.getDescription()))
 				.andExpect(jsonPath("$.picturePaths").isArray())
@@ -253,7 +251,7 @@ public class ShopControllerTest {
 	@Test
 	public void shouldReturnBrands() throws Exception {
 		Picture picture = new Picture(1L, "/test.png", "/test-md.png", "/test-sm.png");
-		List<Brand> brands = List.of(new Brand(2L, "brand", picture));
+		List<Brand> brands = List.of(new Brand(2L, "brand"));
 		when(brandService.findAll()).thenReturn(brands);
 
 		mockMvc.perform(get("/shop/get-brands"))
@@ -261,9 +259,7 @@ public class ShopControllerTest {
 				.andExpect(jsonPath("$").isArray())
 				.andExpect(jsonPath("$.length()").value(brands.size()))
 				.andExpect(jsonPath("$[0].id").value(brands.getFirst().getId()))
-				.andExpect(jsonPath("$[0].name").value(brands.getFirst().getName()))
-				.andExpect(jsonPath("$[0].picture.id").value(brands.getFirst().getPicture().getId()))
-				.andExpect(jsonPath("$[0].picture.path").value(brands.getFirst().getPicture().getPath()));
+				.andExpect(jsonPath("$[0].name").value(brands.getFirst().getName()));
 
 		verify(brandService).findAll();
 	}
@@ -460,7 +456,6 @@ public class ShopControllerTest {
 		dto.setCategoryName("test category");
 		dto.setBrandId(3L);
 		dto.setBrandName("test brand");
-		dto.setBrandPicturePath("test picture path");
 		dto.setName("test name");
 		dto.setDescription("test description");
 		dto.setPicturePaths(Set.of("test path"));
@@ -651,7 +646,6 @@ public class ShopControllerTest {
 				jsonPath("$.categoryName").value(dto.getCategoryName()),
 				jsonPath("$.brandId").value(dto.getBrandId()),
 				jsonPath("$.brandName").value(dto.getBrandName()),
-				jsonPath("$.brandPicturePath").value(dto.getBrandPicturePath()),
 				jsonPath("$.name").value(dto.getName()),
 				jsonPath("$.description").value(dto.getDescription()),
 				jsonPath("$.price").value(dto.getPrice()),
