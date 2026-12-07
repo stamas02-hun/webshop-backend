@@ -72,17 +72,6 @@ public class AuditLoggingAspect {
 		});
 	}
 
-	/* Payment */
-	@AfterReturning(pointcut = "execution(* org.backend.service.MockPaymentService.processPayment(..))", returning = "payment")
-	public void logAfterPayment(Payment payment) {
-		if (payment.getStatus() == EPaymentStatus.SUCCESSFUL) {
-			log.info("Successful payment: PaymentID={}, UserID={}, OrderID={}, IP={}", payment.getId(), RequestUtils.getActorId(), payment.getOrder().getId(), RequestUtils.getClientIp());
-		}
-		else {
-			log.warn("Payment failed: PaymentID={}, UserID={}, OrderID={}, IP={}", payment.getId(), RequestUtils.getActorId(), payment.getOrder().getId(), RequestUtils.getClientIp());
-		}
-	}
-
 	/* Product changes */
 	@AfterReturning(pointcut = "execution(* org.backend.service.ProductService.newProduct(..))", returning = "product")
 	public void logAfterProductCreated(ProductDto product) {

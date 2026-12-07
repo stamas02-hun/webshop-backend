@@ -12,8 +12,6 @@ import java.util.Optional;
 public interface OrderService {
 	CheckoutResponse handleOrder(OrderRequest orderRequest, Long userId);
 
-	OrderResponse handlePayment(long orderId);
-
 	Optional<OrderResponse> findById(Long id);
 
 	List<OrderResponse> getOrdersForUser(long userId);

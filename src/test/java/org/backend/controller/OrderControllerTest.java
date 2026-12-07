@@ -107,38 +107,6 @@ public class OrderControllerTest {
 	}
 
 	@Test
-	public void shouldPayOrder() throws Exception {
-		OrderResponse orderResponse = createOrderResponse(EOrderState.PAID);
-
-		when(orderService.handlePayment(1)).thenReturn(orderResponse);
-
-		mockMvc.perform(post("/orders/1/pay"))
-				.andExpect(status().isOk())
-				.andExpectAll(orderResponseMatchers(orderResponse, ""));
-
-		verify(orderService).handlePayment(1);
-	}
-
-	@Test
-	public void shouldNotPayOrderIfOrderIdIsInvalid() throws Exception {
-		mockMvc.perform(post("/orders/asd/pay"))
-				.andExpect(status().isBadRequest());
-
-		verifyNoInteractions(orderService);
-	}
-
-	@Test
-	public void shouldNotPayOrderIfOrderIsNotFound() throws Exception {
-		when(orderService.handlePayment(1)).thenThrow(new OrderNotFoundException("Order not found"));
-
-		mockMvc.perform(post("/orders/1/pay"))
-				.andExpect(status().isNotFound())
-				.andExpect(jsonPath("$").value("Order not found"));
-
-		verify(orderService).handlePayment(1);
-	}
-
-	@Test
 	public void shouldReturnUsersOrders() throws Exception {
 		OrderResponse orderResponse = createOrderResponse(EOrderState.PAID);
 
