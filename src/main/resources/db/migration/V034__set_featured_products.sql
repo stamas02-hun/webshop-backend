@@ -1,0 +1,1 @@
+UPDATE products SET featured=true WHERE id < 20;
