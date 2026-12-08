@@ -18,8 +18,4 @@ public class Brand {
 	private long id;
 
 	private String name;
-
-	@OneToOne
-	@JoinColumn (name = "PICTURE_ID", nullable = false)
-	private Picture picture;
 }

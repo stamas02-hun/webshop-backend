@@ -97,7 +97,6 @@ public class OrderServiceIntegrationTest {
 		picture = pictureRepository.save(new Picture("test.png", "test-sm.png", "test-md.png"));
 
 		brand.setName("test brand");
-		brand.setPicture(picture);
 		brand = brandRepository.save(brand);
 
 		user.setUsername("testUser");

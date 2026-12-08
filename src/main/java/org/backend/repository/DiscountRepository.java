@@ -40,7 +40,7 @@ public interface DiscountRepository extends JpaRepository<Discount, Long> {
 		AND discount.startTime <= :now
 		AND discount.endTime > :now
 	""")
-	Page<DiscountResponse> findActiveDiscounts(@Param("now") OffsetDateTime now, Pageable pageable);
+	List<DiscountResponse> findActiveDiscounts(@Param("now") OffsetDateTime now);
 
 	@Query("""
 		SELECT

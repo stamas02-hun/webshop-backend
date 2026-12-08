@@ -83,7 +83,6 @@ public class ProductServiceIntegrationTest {
 		picture = pictureRepository.save(new Picture("test.png", "test-sm.png", "test-md.png"));
 
 		brand.setName("Test brand");
-		brand.setPicture(picture);
 		brand = brandRepository.save(brand);
 
 		subCategory = subCategoryRepository.save(new SubCategory("test sub category"));
@@ -133,8 +132,7 @@ public class ProductServiceIntegrationTest {
 				.andExpect(jsonPath("$.categoryId").value(request.getSubCategoryId()))
 				.andExpect(jsonPath("$.categoryName").value(subCategory.getName()))
 				.andExpect(jsonPath("$.brandId").value(request.getBrandId()))
-				.andExpect(jsonPath("$.brandName").value(brand.getName()))
-				.andExpect(jsonPath("$.brandPicturePath").value(brand.getPicture().getPath()));
+				.andExpect(jsonPath("$.brandName").value(brand.getName()));
 	}
 
 	@Test
@@ -158,7 +156,6 @@ public class ProductServiceIntegrationTest {
 				.andExpect(jsonPath("$.categoryName").value(subCategory.getName()))
 				.andExpect(jsonPath("$.brandId").value(brand.getId()))
 				.andExpect(jsonPath("$.brandName").value(brand.getName()))
-				.andExpect(jsonPath("$.brandPicturePath").value(brand.getPicture().getPath()))
 				.andExpect(jsonPath("$.picturePaths.size()").value(1))
 				.andExpect(jsonPath("$.picturePaths[0]").value(picture.getPath()));
 	}
@@ -193,7 +190,6 @@ public class ProductServiceIntegrationTest {
 				.andExpect(jsonPath("$.categoryName").value(subCategory.getName()))
 				.andExpect(jsonPath("$.brandId").value(brand.getId()))
 				.andExpect(jsonPath("$.brandName").value(brand.getName()))
-				.andExpect(jsonPath("$.brandPicturePath").value(brand.getPicture().getPath()))
 				.andExpect(jsonPath("$.picturePaths.size()").value(0))
 				.andExpect(jsonPath("$.stock").value(product.getStock()))
 				.andExpect(jsonPath("$.featured").value(product.isFeatured()));
@@ -307,7 +303,6 @@ public class ProductServiceIntegrationTest {
 		// saving new brand to DB
 		Brand newBrand = new Brand();
 		newBrand.setName("New Brand");
-		newBrand.setPicture(picture);
 		newBrand = brandRepository.save(newBrand);
 
 		// saving new sub category to DB

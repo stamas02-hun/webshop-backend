@@ -34,12 +34,6 @@ public class OrderController {
 		return new ResponseEntity<>(orderService.handleOrder(orderRequest, userId), HttpStatus.CREATED);
 	}
 
-	@PostMapping("/{id}/pay")
-	public ResponseEntity<OrderResponse> payment(@PathVariable("id") long orderId) {
-		OrderResponse orderResponse = orderService.handlePayment(orderId);
-		return ResponseEntity.ok(orderResponse);
-	}
-
 	@GetMapping("/my-orders")
 	@PreAuthorize("hasAnyRole('ROLE_USER', 'ROLE_WORKER', 'ROLE_ADMIN')")
 	public ResponseEntity<List<OrderResponse>> getMyOrders(Authentication authentication) {

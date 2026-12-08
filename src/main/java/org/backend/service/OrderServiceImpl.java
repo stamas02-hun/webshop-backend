@@ -30,7 +30,6 @@ public class OrderServiceImpl implements OrderService {
 	private final UserService userService;
 	private final ProductService productService;
 	private final DiscountService discountService;
-	private final MockPaymentService  mockPaymentService;
 	private final CartService cartService;
 
 	@Getter
@@ -83,23 +82,6 @@ public class OrderServiceImpl implements OrderService {
 		Order savedOrder = orderRepository.save(order);
 
 		return new CheckoutResponse(orderToOrderResponse(savedOrder), userId == null ? null : cartService.clearCart(userId));
-	}
-
-	@Override
-	@Transactional
-	@Deprecated
-	public OrderResponse handlePayment(long orderId) {
-		Order order = orderRepository.findById(orderId).orElseThrow(() -> new OrderNotFoundException("Cannot find order with ID: " + orderId));
-		if (order.getState() != EOrderState.AWAITING_PAYMENT) return orderToOrderResponse(order);
-
-		Payment payment = mockPaymentService.processPayment(order);
-
-		if (payment.getStatus().equals(EPaymentStatus.SUCCESSFUL)) {
-			order.setState(EOrderState.PAID);
-			order.setPaidAt(OffsetDateTime.now(ZoneId.of("Europe/Budapest")));
-		}
-
-		return orderToOrderResponse(orderRepository.save(order));
 	}
 
 	@Override
